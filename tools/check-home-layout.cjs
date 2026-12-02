@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
 const option = name => process.argv.find(value => value.startsWith('--' + name + '='))?.split('=').slice(1).join('=');
-const entry = path.resolve(root, option('entry') || 'dist/鲸歌梦海-自由探索.html');
+const entry = path.resolve(root, option('entry') || 'dist/大肥鱼的饥饿进化.html');
 const output = option('out');
 const profiles = [
   { touch: false, sizes: [[1920,1080], [1280,720], [1024,640], [960,540], [900,700], [820,1180], [700,980], [681,820], [640,550], [480,620], [280,460]] },

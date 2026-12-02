@@ -8,7 +8,7 @@ const {spawn} = require('node:child_process');
 const {openBrowser,project} = require('./browser.cjs');
 
 const argument = name => process.argv.find(a=>a.startsWith('--'+name+'='))?.slice(name.length+3);
-const entry = argument('entry') || 'dist/鲸歌梦海-自由探索.html';
+const entry = argument('entry') || 'dist/大肥鱼的饥饿进化.html';
 const output = path.resolve(project,argument('out') || 'artifacts/五海与首领房设计图册');
 const fps = 24, names = ['五海探索近景.jpg','五海探索细节.mp4'];
 const bytes = url => Buffer.from(url.slice(url.indexOf(',')+1),'base64');

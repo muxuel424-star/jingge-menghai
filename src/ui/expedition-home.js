@@ -6,7 +6,6 @@ import { ABILITIES, ABILITY_GROWTH as GROWTH, EXPEDITION, FORMS, upgradeCost } f
 import { formAvailable } from '../sim/expedition.js';
 import { FormShowroom } from './form-showroom.js';
 import { drawFormPortrait } from '../render/forms.js';
-import logoURL from '../../assets/side/v3/title-logo.webp';
 import coveURL from '../../assets/side/home-cove.webp';
 import heroineURL from '../../assets/side/home-heroine.webp';
 
@@ -74,7 +73,7 @@ export class ExpeditionHome {
     this.root.innerHTML=`<section class="home-screen" aria-label="探索准备">
       <div class="home-scene" aria-hidden="true"></div><canvas class="home-parallax" aria-hidden="true"></canvas>
       <div class="home-layout">
-      <header class="home-header"><h1>鲸歌梦海</h1><div class="home-top-actions">
+      <header class="home-header"><h1></h1><div class="home-top-actions">
         <div class="home-wallet" role="group">${icon('pearl')}<span class="wallet-number" aria-hidden="true"></span></div>
         <button class="home-sound" type="button" data-action="mute">${icon('sound')}</button>
       </div></header>
@@ -97,6 +96,7 @@ export class ExpeditionHome {
       <div class="home-effects" aria-hidden="true"></div><div class="home-status" role="status"></div>
     </section>`;
     this.element=this.root.firstElementChild;
+    this.element.querySelector('h1').textContent=document.title;
     this.parallax=new HomeParallax(this.element,this.renderer,progress);
     mountVoyage(this.element,progress,(i,initial)=>this.parallax.change(initial?Math.min(4,i+1):i));
     const next=nextForm(progress);
@@ -104,7 +104,8 @@ export class ExpeditionHome {
     if(!progress.titleSeen&&!this.reduceMotion.matches){
       const intro=document.createElement('div');intro.className='title-arrival';
       const url=getV3Movie('home-title');
-      intro.innerHTML=(url?'<video autoplay muted playsinline></video>':'')+'<b><img alt="鲸歌梦海" src="'+logoURL+'"></b><button type="button" aria-label="跳过片头">跳过</button>';
+      intro.innerHTML=(url?'<video autoplay muted playsinline></video>':'')+'<b></b><button type="button" aria-label="跳过片头">跳过</button>';
+      intro.querySelector('b').textContent=document.title;
       if(url)intro.firstElementChild.src=url;
       const layout=this.element.querySelector('.home-layout');
       layout.inert=true;

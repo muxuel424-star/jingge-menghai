@@ -7,7 +7,7 @@ async function run(){
   const out=process.argv.find(x=>x.startsWith('--out='))?.slice(6);
   const clip=process.argv.find(x=>x.startsWith('--video='))?.slice(8);
   const h=await openBrowser({out,shots:true,viewport:{width:1280,height:720},
-    entry:'dist/鲸歌梦海-自由探索.html',legacy:{pearls:240},
+    entry:'dist/大肥鱼的饥饿进化.html',legacy:{pearls:240},
     recordVideo:clip?{dir:path.resolve(out??'.','recording'),size:{width:1280,height:720}}:undefined});
   const {page}=h,videoPath=clip?await h.page.video().path():null;
   const ability=name=>page.getByRole('button',{name:'升级'+name});

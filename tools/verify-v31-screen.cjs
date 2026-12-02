@@ -4,7 +4,7 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {openBrowser,project}=require('./browser.cjs');
 
-const entry='dist/鲸歌梦海-自由探索.html';
+const entry='dist/大肥鱼的饥饿进化.html';
 const output=path.join(project,'artifacts/v3.1验收/HUD与转场');
 
 // Read the rendered plate and independently measure the nontransparent player pixels.

@@ -6,7 +6,7 @@ const {spawnSync}=require('node:child_process');
 const {openBrowser,project}=require('./browser.cjs');
 
 const option=key=>process.argv.find(arg=>arg.startsWith('--'+key+'='))?.slice(key.length+3);
-const entry=path.resolve(project,option('entry')??'dist/鲸歌梦海-自由探索.html');
+const entry=path.resolve(project,option('entry')??'dist/大肥鱼的饥饿进化.html');
 const out=path.resolve(project,option('out')??'artifacts/v3.1验收/五海水色');
 const update=process.argv.includes('--update-previews');
 const difference=(a,b)=>Math.min(Math.abs(a-b),360-Math.abs(a-b));
@@ -71,7 +71,7 @@ async function montage(rows){
 
 async function main(){
   fs.mkdirSync(out,{recursive:true});
-  const app=await openBrowser({entry:'dist/鲸歌梦海-自由探索.html',viewport:{width:1280,height:720}});
+  const app=await openBrowser({entry:'dist/大肥鱼的饥饿进化.html',viewport:{width:1280,height:720}});
   const rows=[];
   try{
     // Only the disposable browser context is cleared between new games.

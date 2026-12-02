@@ -7,7 +7,7 @@ const {createHash}=require('node:crypto');
 const {openBrowser,project}=require('./browser.cjs');
 
 const flag=key=>process.argv.find(arg=>arg.startsWith('--'+key+'='))?.slice(key.length+3);
-const entry='dist/鲸歌梦海-自由探索.html';
+const entry='dist/大肥鱼的饥饿进化.html';
 const file=path.resolve(project,flag('entry')??entry);
 const out=path.resolve(flag('out')??path.join(project,'artifacts/首领房完整原画'));
 const before=flag('before');
