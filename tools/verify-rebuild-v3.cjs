@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const args=Object.fromEntries(process.argv.slice(2).map(v=>v.replace(/^--/,'').split(/=(.*)/s).slice(0,2)));
-const entry=path.resolve(root,args.entry||'dist/鲸歌梦海-自由探索.html');
+const entry=path.resolve(root,args.entry||'dist/大肥鱼的饥饿进化.html');
 const out=path.resolve(root,args.out||'artifacts/v3验收/设备实测');
 const profiles=[
   {w:1024,h:640,dpr:1},{w:1280,h:720,dpr:1},{w:1920,h:1080,dpr:1},{w:390,h:844,dpr:2,mobile:true},

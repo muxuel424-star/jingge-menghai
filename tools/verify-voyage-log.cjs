@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 async function run(){
  const out=path.resolve('artifacts/v3验收/航海日志');
- const h=await openBrowser({entry:'dist/鲸歌梦海-自由探索.html',shots:true,out});
+ const h=await openBrowser({entry:'dist/大肥鱼的饥饿进化.html',shots:true,out});
  const {page}=h;
  try{
    await h.load();const title=page.locator('.title-arrival button');if(await title.count())await title.click();

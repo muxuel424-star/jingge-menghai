@@ -33,7 +33,7 @@ function swimToFirstDoor(){
 }
 
 async function run(){
-  const h=await openBrowser({out:process.argv.find(x=>x.startsWith('--out='))?.slice(6),shots:true,entry:'dist/鲸歌梦海-自由探索.html'});
+  const h=await openBrowser({out:process.argv.find(x=>x.startsWith('--out='))?.slice(6),shots:true,entry:'dist/大肥鱼的饥饿进化.html'});
   const {page}=h;
   const isPlaying=()=>page.waitForFunction(()=>__jg2d.screen==='PLAY');
   const activeVideo=name=>page.waitForFunction(key=>{

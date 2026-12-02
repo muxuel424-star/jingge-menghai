@@ -3,7 +3,7 @@ const path=require('node:path');
 const {openBrowser}=require('./browser.cjs');
 
 async function run(){
-  const entry='dist/鲸歌梦海-自由探索.html';
+  const entry='dist/大肥鱼的饥饿进化.html';
   const app=await openBrowser({entry,hardware:true,viewport:{width:1280,height:720}});
   try{
     const {page}=app;

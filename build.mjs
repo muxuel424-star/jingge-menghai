@@ -33,7 +33,7 @@ console.log(`Bundle: ${size} bytes, ${budget / MiB} MiB limit, ${free} bytes of 
 if (free < 0) throw new Error('The single-file game exceeds the bundle limit.');
 if (percent < 5) console.warn((process.env.GITHUB_ACTIONS ? '::warning::' : 'Warning: ') + 'Less than 5% of the bundle budget remains.');
 fs.mkdirSync('dist', { recursive: true });
-const names = whale ? ['鲸歌梦海-自由探索.html'] : ['深海猎场.html', 'play.html'];
+const names = whale ? ['大肥鱼的饥饿进化.html'] : ['深海猎场.html', 'play.html'];
 for (const name of names) fs.writeFileSync('dist/' + name, html);
 console.log(names.map(name => 'dist/' + name).join(' + '), (size / MiB).toFixed(2), 'MiB');
 if (process.argv.includes('--pages')) {
