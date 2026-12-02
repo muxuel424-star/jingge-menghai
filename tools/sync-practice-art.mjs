@@ -35,7 +35,7 @@ const bundle=await build({
     export {TUNING} from './src/data/tuning.js';
     export {duelFrame,worldToDuel,duelToWorld} from './src/sim/systems/duel-stage.js';
     export {Camera} from './src/render/camera.js';
-    export {drawRoomArchitecture,drawRoomWater} from './src/render/duel-room-world.js';
+    export {drawRoomArchitecture,drawRoomForeground,drawRoomWater} from './src/render/duel-room-world.js';
     export {drawEncounterFixtures} from './src/render/duel-fixtures.js';
     export {oceanPortals} from './src/render/expedition.js';
     export {duelGuide,practiceMoves} from './src/data/duel-moves.js';

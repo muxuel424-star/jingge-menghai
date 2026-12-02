@@ -2,8 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDuel,tickDuel} from '../src/sim/systems/chart-duel.js';
 import {updateBeats,bossBar,beatSound} from '../src/data/duel-beats.js';
-import {director,holdImpact} from '../src/render/duel-director.js';
+import {director,holdImpact,drawPhaseScene} from '../src/render/duel-director.js';
+import {DIALOGUE} from '../src/data/dialogue.js';
 const dt=1/60;
+
+test('a missing phase line leaves the move title on the first line',()=>{
+  const s=createDuel(0),drawn=[],key='boss.grok.phase1',original=DIALOGUE[key];
+  updateBeats(s,0);Object.assign(s.score,{phaseLeft:.5,phasePose:s.b});
+  const c={save(){},restore(){},fillRect(){},beginPath(){},ellipse(){},stroke(){},strokeText(){},
+    fillText(label,x,y){drawn.push([label,y]);}};
+  try{
+    delete DIALOGUE[key];
+    drawPhaseScene(c,s,null,null,null,true);
+    assert.deepEqual(drawn,[[bossBar(s).phaseLabel,540*.75]]);
+  }finally{DIALOGUE[key]=original;}
+});
 
 test('all five real attack clocks emit identifiable telegraph, charge, impact and decay',()=>{
   for(let id=0;id<5;id++){

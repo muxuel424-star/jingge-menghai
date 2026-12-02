@@ -90,9 +90,10 @@ export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true){
   c.globalAlpha=Math.min(1,left*7);
   c.textAlign='center';c.font='bold 21px "Microsoft YaHei UI",sans-serif';c.lineWidth=5;c.strokeStyle='#101c2ae8';c.fillStyle='#fff2d6';
   const line=text('boss.'+keys[s.id]+'.phase'+s.phase);
-  c.strokeText(line,W/2,H*.75);c.fillText(line,W/2,H*.75);
+  if(line){c.strokeText(line,W/2,H*.75);c.fillText(line,W/2,H*.75);}
   c.font='bold 15px "Microsoft YaHei UI",sans-serif';c.fillStyle=s.accent;
-  const name=bossBar(s).phaseLabel;c.strokeText(name,W/2,H*.75+29);c.fillText(name,W/2,H*.75+29);
+  const name=bossBar(s).phaseLabel,y=H*.75+(line?29:0);
+  c.strokeText(name,W/2,y);c.fillText(name,W/2,y);
   c.restore();
 }
 export function drawVictory(c,s,actors,hero,screen=s){

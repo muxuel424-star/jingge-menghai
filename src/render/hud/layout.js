@@ -1,5 +1,6 @@
-import { VIEW } from '../../data/render.js';
+import { ANIMATION,VIEW } from '../../data/render.js';
 import { TUNING as T } from '../../data/tuning.js';
+import { worldUnitsPerMetre } from '../../data/biomes.js';
 import { FORMS,FRENZY } from '../../data/expedition.js';
 import { SEA_FACILITIES } from '../../data/sea-facilities.js';
 import { floorAt } from '../../sim/terrain.js';
@@ -27,7 +28,32 @@ export function compassTarget(g){
   }
   return nearest;
 }
-export function hudLayout(g,{w=VIEW.w,h=VIEW.h,touch=false,cam,target}={}){
+function comboBadge(p,w,h,cam,heroBounds,compact,margin,bottom){
+  const size=compact?20:p.combo>=24?46:p.combo>=10?40:34;
+  const alpha=clamp(p.comboTimer/.2);
+  const scale=(1+.35*clamp(1-(T.combo.window-p.comboTimer)/.18))*(.8+.2*alpha);
+  const width=Math.min(w*.38,Math.ceil(size*(.7+String(p.combo).length*.66))+12),height=size+24;
+  const badge={n:p.combo,alpha,scale,size,w:width,h:height,visible:false};
+  if(p.combo<2||alpha<=0||heroBounds===null)return badge;
+  const sx=w/VIEW.w*(cam?.scale??1),sy=h/VIEW.h*(cam?.scale??1);
+  const px=(cam?.screenX(p.x)??VIEW.w/2)*w/VIEW.w,py=(cam?.screenY(p.y)??VIEW.h/2)*h/VIEW.h;
+  const halfHero=ANIMATION.height[0]*p.r/T.player.radius/2;
+  const hero=heroBounds?{left:heroBounds.left*w,right:heroBounds.right*w,top:heroBounds.top*h,bottom:heroBounds.bottom*h}
+    :{left:px-halfHero*sx,right:px+halfHero*sx,top:py-halfHero*sy,bottom:py+halfHero*sy};
+  const gap=compact?5:8,top=compact?43:70,floor=bottom-(compact?28:45);
+  const halfW=width*scale/2,halfH=height*scale/2,maxW=width*1.35;
+  const right=Math.max(margin,px+p.r*2.1*sx,hero.right+gap),left=Math.min(w-margin,px-p.r*2.1*sx,hero.left-gap);
+  const y=clamp(py-p.r*1.9*sy,top+halfH,floor-halfH);
+  // Reserve the full pop width when choosing a side so a new bite cannot flip the badge.
+  if(right+maxW<=w-margin)return {...badge,x:right+halfW,y,visible:true};
+  if(left-maxW>=margin)return {...badge,x:left-halfW,y,visible:true};
+  const x=clamp(px,margin+halfW,w-margin-halfW);
+  if(hero.top-gap-height*scale>=top)return {...badge,x,y:hero.top-gap-halfH,visible:true};
+  if(hero.bottom+gap+height*scale<=floor)return {...badge,x,y:hero.bottom+gap+halfH,visible:true};
+  return badge;
+}
+
+export function hudLayout(g,{w=VIEW.w,h=VIEW.h,touch=false,cam,target,heroBounds}={}){
   const p=g.player,small=w<650,compact=small||h<395,margin=compact?9:22;
   const bottom=h-margin-(touch?(compact?26:74):0),r=compact?13:18;
   const gap=compact?6:14,ringWidth=(2*r+gap)*4-gap,barW=compact?Math.min(138,w*.34):Math.min(240,w*.24);
@@ -46,9 +72,6 @@ export function hudLayout(g,{w=VIEW.w,h=VIEW.h,touch=false,cam,target}={}){
   const labels=['咬','冲','歌',form.skill?'技':'形态'];
   const rings=positions.map((v,i)=>({x:ringLeft+r+i*(2*r+gap),y:bottom-r-2,r,
     ready:v>=.995,fill:clamp(v??0),color:colors[i],label:labels[i],index:i}));
-  const sinceMeal=T.combo.window-p.comboTimer;
-  const comboX=(cam?.screenX(p.x+p.r*1.2)??VIEW.w/2)*w/VIEW.w;
-  const comboY=(cam?.screenY(p.y-p.r*1.2)??VIEW.h/2)*h/VIEW.h;
   const expanded=Boolean(g.hudExpanded),taskWidth=compact?105:158,missions=g.missions??[];
   const cardWidth=Math.min(360,w-margin*2);
   const intro=g.deepTime??g.stateTime??10;
@@ -65,11 +88,9 @@ export function hudLayout(g,{w=VIEW.w,h=VIEW.h,touch=false,cam,target}={}){
     bar:{x:margin,y:bottom-(compact?22:28),w:barW,h:compact?20:26,hp,food,shake:heat*Math.sin(g.time*48),
       charge:frenzy?clamp(p.frenzy/T.combo.frenzyHold):clamp(p.satiety/FRENZY.target),frenzy},
     vignette:heat*(.32+.13*Math.cos(g.time*Math.PI*2/.8)),danger:heat,rings,
-    depth:{x:w-margin-9,top:h*(compact?.32:.28),h:h*(compact?.35:.43),n:Math.round(depth/10),at:clamp(depth/Math.max(1,floor-line)),
+    depth:{x:w-margin-9,top:h*(compact?.32:.28),h:h*(compact?.35:.43),n:Math.round(depth/worldUnitsPerMetre),at:clamp(depth/Math.max(1,floor-line)),
       danger:g.biome?.contract?.danger??[.78,1]},
-    combo:{n:p.combo,x:clamp(comboX,margin+5,w-(compact?108:218)),y:clamp(comboY,compact?52:93,h-55),
-      size:compact?20:p.combo>=24?46:p.combo>=10?40:34,
-      alpha:clamp(p.comboTimer/.2),scale:(1+.35*clamp(1-sinceMeal/.18))*(.8+.2*clamp(p.comboTimer/.2))},
+    combo:comboBadge(p,w,h,cam,heroBounds,compact,margin,bottom),
     task:{x:w-(compact?42:76)-taskWidth,y:compact?31:13,w:taskWidth,h:18,expanded,missions,done:done??0,total:regional?.length??missions.length,
       card:{x:(w-cardWidth)/2,y:compact?Math.min(52,h*.18):69,w:cardWidth,h:Math.min(242,h*.70)}},
     minFont:12};

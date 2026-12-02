@@ -102,12 +102,13 @@ function render(c,fight,imgs){
   c.lineCap='round';c.lineJoin='round';c.imageSmoothingQuality='high';
   c.fillStyle='#0a1d29';c.fillRect(0,0,W,H);
   c.save();if(zoom)PracticeDuel.applyCamera(c,shot);cam.begin(c);
-  PracticeDuel.drawRoomWater(c,sim,cam,sim.time);
+  PracticeDuel.drawRoomWater(c,sim,cam,sim.time,ink);
   PracticeDuel.drawRoomArchitecture(c,sim,cam,sim.time,ink);
   PracticeDuel.drawEncounterFixtures(c,sim,cam,ink);
   PracticeDuel.oceanPortals(c,sim,cam,sim.time);
   PracticeDuel.drawDuel(c,sim,imgs.duelActors,alpha);
   if(!s.endT)drawHero(c,sim,imgs,alpha);
+  PracticeDuel.drawRoomForeground(c,sim,cam,sim.time,ink);
   cam.end(c);c.restore();
   if(zoom)PracticeDuel.sceneWash(c,s,shot,loss,{x:cam.screenX(p.x),y:cam.screenY(p.y)});
   if(!s.endT&&!loss&&s.score?.phaseLeft>0){

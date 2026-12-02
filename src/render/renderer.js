@@ -10,7 +10,7 @@ import { drawDuel } from './chart-duel.js';
 import { duelFrame,duelToWorld } from '../sim/systems/duel-stage.js';
 import { drawTravelWakes } from './duel-wake.js';
 import { drawEncounterFixtures } from './duel-fixtures.js';
-import { drawRoomArchitecture, drawRoomWater } from './duel-room-world.js';
+import { drawRoomArchitecture, drawRoomForeground, drawRoomWater } from './duel-room-world.js';
 import {director,applyCamera,holdImpact,sceneWash,drawPhaseScene,drawVictory,greyRoom} from './duel-director.js';
 import {getV3Movie} from '../data/v3-movies.js';
 import extraCelURL from '../../assets/side/v3/duel-cels.avif';
@@ -147,7 +147,7 @@ export class Renderer {
    if(frozen?.score===duel.score&&frozen.at===duel.score.phaseAt&&frozen.width===this.canvas.width&&frozen.hud===hud)return;
    this.frozenDuel={score:duel.score,at:duel.score.phaseAt,width:this.canvas.width,hud};
    drawPhaseScene(c,duel,this.duelActors,this.preparedRoom,this.duelMovie('phase2',duel.id,duel.score),reduced,hud);
-   if(hud)expeditionHUD(c,g,cam);this.metrics.drawMs=performance.now()-start;return;
+   if(hud)expeditionHUD(c,g,cam,null);this.metrics.drawMs=performance.now()-start;return;
   }
   this.frozenDuel=null;
   if(g.scene.openWater){openBackdrop(c,g,cam,this.clock,this.backdrop);skyWeather(c,g,cam,this.clock,this.surfaceArt.sky);surfaceFoam(c,g,cam,this.clock);}
@@ -167,7 +167,7 @@ export class Renderer {
    c.save();c.beginPath();c.rect(0,line,g.scene.width,g.scene.height-line);c.clip();
   }
   if(duel){
-   drawRoomWater(c,g,cam,this.clock);
+   drawRoomWater(c,g,cam,this.clock,this.chartRooms[g.region]);
    drawRoomArchitecture(c,g,cam,this.clock,this.chartRooms[g.region]);
    drawEncounterFixtures(c,g,cam,this.chartRooms[g.region]);
    drawTravelWakes(c,g,cam);
@@ -240,6 +240,7 @@ export class Renderer {
    else this.animator.draw(c,this.hero,p,x,y);
   }
   c.restore();
+  if(duel)drawRoomForeground(c,g,cam,this.clock,this.chartRooms[g.region]);
   this.cinema.counter(c,g,this.hero);
   if(g.exploration)drawFormMagic(c,p,x,y,this.clock,this.formEffects,this.reduceMotion.matches);
   this.fx.world(c);cam.end(c);
@@ -262,7 +263,7 @@ export class Renderer {
     frenzyFlash(c,p.frenzyElapsed??0,this.reduceMotion.matches||this.settings.contrast,
       p.frenzy>0?Math.min(1,.58+p.frenzy*.5):p.frenzyFade/FRENZY.exitFade*.58);
   if(hud&&mode==='PLAY'&&!g.deathScene&&!g.transit&&(!g.boss?.down||g.exploration&&!g.boss.defeatTimer)){
-   if(g.exploration)expeditionHUD(c,g,cam);
+   if(g.exploration)expeditionHUD(c,g,cam,this.animator.screenBounds);
    else this.hud.draw(c,g);
   }
   if(hud&&!g.boss?.down)this.fx.screen(c,g,this.settings);

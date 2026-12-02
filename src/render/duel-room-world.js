@@ -1,4 +1,4 @@
-import { ROOM_CUTS,cutBounds } from '../data/duel-rooms.js';
+import { ROOM_ART,cutBounds } from '../data/duel-rooms.js';
 import { floorAt,roofAt } from '../sim/terrain.js';
 import { roomDeviceReady,roomDeviceReach } from '../sim/systems/duel-room.js';
 import { VIEW } from '../data/render.js';
@@ -17,18 +17,18 @@ function paintedCut(image,index,key){
   if(!frames){frames=new Map();sourceCache.set(image,frames);}
   const id=index+key;
   if(frames.has(id))return frames.get(id);
-  const points=ROOM_CUTS[index][key],box=cutBounds(points),sx=image.width/640,sy=image.height/360;
+  const points=ROOM_ART[index].cuts[key],box=cutBounds(points),sx=image.width,sy=image.height;
   const sprite=document.createElement('canvas');
   sprite.width=Math.ceil(box.w*sx)+2;sprite.height=Math.ceil(box.h*sy)+2;
   const ctx=sprite.getContext('2d');
   ctx.setTransform(sx,0,0,sy,1-box.x*sx,1-box.y*sy);
   ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);ctx.closePath();ctx.clip();
-  ctx.drawImage(image,0,0,640,360);frames.set(id,sprite);return sprite;
+  ctx.drawImage(image,0,0,1,1);frames.set(id,sprite);return sprite;
 }
 // The image argument is the decoded full-resolution reference. Only pixels inside the
 // traced object are copied; the tiny per-object surface is reused across every court.
 export function drawRoomCut(c,image,index,key,x,y,w,h,flip=false){
-  if(!image||!ROOM_CUTS[index]?.[key])return;
+  if(!image||!ROOM_ART[index]?.cuts[key])return;
   const sprite=paintedCut(image,index,key);
   c.save();c.translate(x+(flip?w:0),y);if(flip)c.scale(-1,1);
   c.drawImage(sprite,1,1,sprite.width-2,sprite.height-2,0,0,w,h);c.restore();
@@ -48,76 +48,77 @@ function ring(c,x,y,rx,ry,color,width=1){
 function shape(c,points,color){
   c.fillStyle=color;c.beginPath();for(const p of points)c.lineTo(...p);c.closePath();c.fill();
 }
-function frame(c,x,y,w,h){
-  c.strokeRect(x,y,w,h);c.strokeRect(x+4,y+4,w-8,h-8);
-}
-function bay(c){
-  // Half-buried race lanes and the repeated gates of the viewing galleries.
-  c.strokeStyle='#a3d4a280';c.lineWidth=2;
-  for(let i=0;i<7;i++){
-    c.beginPath();c.ellipse(0,115,208+i*43,35+i*17,-.10,0,tau);c.stroke();
+// Keep the entire composition, then dissolve the periphery into the same water
+// that fills the physical passage. No edge pixel is repeated outside the art.
+let cachedArt, cachedPlate;
+function courtPlate(image,id){
+  if(image===cachedArt)return cachedPlate;
+  const w=image.width,h=image.height;
+  const plate=document.createElement('canvas');plate.width=w;plate.height=h;
+  const ctx=plate.getContext('2d');
+  ctx.drawImage(image,0,0);
+  // The bell swings in world space. Restore the repeating facade behind its
+  // traced outline before the fixture pass paints this bell at the hit target.
+  const art=ROOM_ART[id];
+  for(const [key,{patchOffsetX}] of Object.entries(art.movable??{})){
+    const points=art.cuts[key],box=cutBounds(points),pad=Math.ceil(w*.005);
+    const x=Math.floor(box.x*w)-pad,y=Math.floor(box.y*h)-pad;
+    const patch=document.createElement('canvas');
+    patch.width=Math.ceil(box.w*w)+2*pad;patch.height=Math.ceil(box.h*h)+2*pad;
+    const mask=patch.getContext('2d');
+    mask.beginPath();for(const [u,v] of points)mask.lineTo(u*w-x,v*h-y);mask.closePath();
+    mask.lineWidth=pad;mask.shadowColor='#000';mask.shadowBlur=pad/2;mask.fill();mask.stroke();
+    mask.shadowBlur=0;mask.globalCompositeOperation='source-in';
+    mask.drawImage(image,-x-patchOffsetX*w,-y,w,h);
+    ctx.drawImage(patch,x,y);
   }
-  for(let x=-390;x<=390;x+=130){
-    const y=-90+Math.abs(x)*.125;
-    shape(c,[[x-57,y],[x,y-25],[x+58,y],[x+53,y+5],[x-54,y+5]],'#173d40');
-    c.fillStyle='#164042';c.fillRect(x-43,y+3,7,69);c.fillRect(x+36,y+3,7,69);
-    c.strokeStyle='#8fc7a14d';frame(c,x-31,y+16,62,31);
-  }
-}
-function kiln(c){
-  // In section the kiln has a double firebrick shell with individual voussoirs.
-  for(let i=0;i<3;i++){
-    const rx=281+i*27,ry=130+i*18;
-    ring(c,0,0,rx,ry,'#a47a7478',i===1?10:3);
-    for(let j=i*.12;j<tau;j+=.183){
-      stroke(c,[[Math.cos(j)*rx,Math.sin(j)*ry],[Math.cos(j)*(rx+22),Math.sin(j)*(ry+15)]],'#c09c8080',2);
+  ctx.globalCompositeOperation='destination-in';
+  for(const horizontal of [true,false]){
+    const span=horizontal?plate.width:plate.height,edge=horizontal?.16:.19;
+    const grad=ctx.createLinearGradient(0,0,horizontal?span:0,horizontal?0:span);
+    for(const [stop,alpha] of [[0,0],[.25,.11],[.5,.5],[.75,.89],[1,1]]){
+      grad.addColorStop(stop*edge,'rgba(0,0,0,'+alpha+')');
+      grad.addColorStop(1-stop*edge,'rgba(0,0,0,'+alpha+')');
     }
+    ctx.fillStyle=grad;ctx.fillRect(0,0,plate.width,plate.height);
   }
-  for(let i=-2;i<=2;i++){
-    const x=i*64,y=75;
-    c.fillStyle='#294554';c.beginPath();c.arc(x,y,15,Math.PI,0);c.lineTo(x+15,y+12);c.lineTo(x-15,y+12);c.fill();
-    stroke(c,[[x-11,y+5],[x-4,y-3],[x+3,y+5],[x+9,y-2]],'#ffb8879c',2);
-  }
+  cachedArt=image;cachedPlate=plate;return plate;
 }
-function crystal(c){
-  for(let i=0;i<5;i++){
-    const x=i*115-250,y=50-i*24;
-    const crystal=[[x,y],[x+28,y-78],[x+92,y-130],[x+83,y-74]];
-    shape(c,crystal,'#649da81c');stroke(c,[...crystal,crystal[0]],'#a8dbe46d',1.7);
-    stroke(c,[[x,y],[x+59,y-80],[x+92,y-130]],'#c8c5fc76',1);
+const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+const courtFades=new WeakMap();
+export function drawCourtBackdrop(c,g,cam,image){
+  if(!image?.width)return;
+  const zones=g.scene.duelZones,distances=zones.map(z=>Math.hypot(
+    Math.max(0,Math.abs(cam.x-z.x-z.w/2)-z.w/2),
+    Math.max(0,Math.abs(cam.y-z.y-z.h/2)-z.h/2)));
+  const nearest=distances.indexOf(Math.min(...distances));
+  let fade=courtFades.get(g.scene);
+  if(!fade){
+    fade={next:nearest,at:g.time,from:zones.map((_,i)=>Number(i===nearest))};
+    courtFades.set(g.scene,fade);
   }
-  for(let j=0;j<2;j++)for(let i=0;i<10;i++){
-    const x=-370+i*77,y=90-i*13+j*26;
-    stroke(c,[[x-60,y+15],[x+9,y-5],[x+22,y-14],[x+63,y-14]],'#b6abdc7b',1.5);
+  const t=smooth((g.time-fade.at)/.35);
+  const mix=fade.from.map((w,i)=>w+(Number(i===fade.next)-w)*t);
+  if(nearest!==fade.next){fade.from=mix;fade.next=nearest;fade.at=g.time;}
+  const plate=courtPlate(image,g.scene.roomIndex);
+  // Composite weighted plates over a shared water layer, including when
+  // the swimmer reverses direction halfway through a 350 ms dissolve.
+  let available=1;
+  const alpha=mix.map((w,i)=>w*(1-smooth(distances[i]/460)));
+  for(let i=alpha.length-1;i>=0;i--){
+    const weight=alpha[i];alpha[i]=available>0?Math.min(1,weight/available):0;available-=weight;
   }
+  c.save();
+  for(const [i,z] of zones.entries()){
+    if(alpha[i]<=0)continue;
+    // The background stays in its own chamber. Parallax is a small world
+    // offset, so the approach opens into water as the camera leaves a court.
+    const dx=(cam.x-z.x-z.w/2)*.16,dy=(cam.y-z.y-z.h/2)*.16;
+    c.globalAlpha=alpha[i];c.drawImage(plate,z.x+dx,z.y+dy,z.w,z.h);
+  }
+  c.restore();
 }
-function foundry(c){
-  c.strokeStyle='#9bbcb970';c.lineWidth=2;
-  for(let j=-175;j<210;j+=58){
-    stroke(c,[[-340,j+54],[260,j-20]],'#bdceca58',1.6);
-    stroke(c,[[j*1.5-30,-132],[j*1.7+100,150]],'#c2d5c957',1.6);
-  }
-  for(let k=0;k<3;k++){
-    const dx=k*230-270;
-    shape(c,[[dx,126],[dx-35,120],[dx-24,-70],[dx+88,-138],[dx+103,-119],[dx-1,-53]],'#233d467f');
-    stroke(c,[[dx-22,21],[dx-15,-63],[dx+87,-127]],'#d8e1c66c',3);
-    c.fillStyle='#d5a163';c.fillRect(dx-7,73,5,16);
-  }
-}
-function bones(c){
-  // Open rib cages recede down the nave in pairs.
-  for(let i=0;i<5;i++){
-    const x=-28+i*13,w=279-i*41,h=150-i*20;
-    for(const f of [-1,1]){
-      c.save();c.translate(x,0);c.scale(f,1);c.fillStyle='#9fb8b566';c.beginPath();
-      c.moveTo(w*.73,h);c.bezierCurveTo(w*1.2,h*.0,w*.7,-h*.8,w*.22,-h);
-      c.bezierCurveTo(w*.82,-h*.3,w*.99,h*.34,w*.60,h);c.closePath();c.fill();
-      c.restore();
-    }
-  }
-}
-const rearArchitecture=[bay,kiln,crystal,foundry,bones];
-export function drawRoomWater(c,g,cam,time){
+export function drawRoomWater(c,g,cam,time,image){
   const s=g.scene,i=s.roomIndex;if(i==null)return;
   const col=style[i],hw=VIEW.w*.64/cam.scale,hh=VIEW.h*.68/cam.scale;
   const left=cam.x-hw,top=cam.y-hh;
@@ -132,13 +133,8 @@ export function drawRoomWater(c,g,cam,time){
     light.addColorStop(0,col.light+'00');light.addColorStop(.27,col.light+'09');light.addColorStop(.5,col.light+'19');light.addColorStop(.72,col.light+'0c');light.addColorStop(1,col.light+'00');
     c.fillStyle=light;c.fillRect(-64,0,166,hh*2+185);c.restore();
   }
-  for(let n=0;n<s.duelZones.length;n++){
-    const z=s.duelZones[n],cx=z.x+480,cy=z.y+270;
-    const x=cx+(cam.x-cx)*.24,y=cy+(cam.y-cy)*.21;
-    if(!visible(cam,x-590,y-290,1180,580))continue;
-    wash(c,x,y-40,448,col.light,.18);c.save();c.translate(x,y);c.scale(1.15+(n%2)*.12,1.12);
-    c.globalAlpha=i===4?.29:.46;rearArchitecture[i](c);c.restore();
-  }
+  drawCourtBackdrop(c,g,cam,image);
+  c.globalAlpha=.18;c.fillStyle=col.water;c.fillRect(left,top,hw*2,hh*2);
   // Small motes follow the water all the way between courts.
   c.fillStyle=col.light;
   const wrap=(v,n)=>((v%n)+n)%n;
@@ -148,63 +144,6 @@ export function drawRoomWater(c,g,cam,time){
     c.globalAlpha=.17+(j%6)*.045;c.fillRect(x,y,j%5===0?2.6:1.5,1.2);
   }
   c.restore();
-}
-// Side elevations of the ruins are assembled from individual painted beams, ribs,
-// vessels and roofs. Distant silhouettes drift more slowly than physical platforms.
-const galleryParts=[
-  [
-    ['pier',-125,-54,272,445],['hall',93,108,350,203],['hall',499,103,378,203,1],['pier',840,-28,228,372,1],
-    ['roof',240,322,335,75],['steps',-50,367,305,140,1],['steps',747,386,282,157],['beam',650,-12,354,43],
-  ],[
-    ['vault',-150,-102,1250,236],['pottery',-60,312,440,184],['pottery',686,300,321,177,1],
-    ['bowl',313,403,346,113],['plate',735,-26,263,134,1],['urn',44,243,83,75],['bowl',-89,67,242,96],
-  ],[
-    ['gallery',-15,110,1010,283],['eave',-149,267,794,161],['rosette',800,-36,210,106,1],
-    ['spire',350,-31,149,104],['arch',17,162,176,132],['eave',669,357,400,107,1],['spire',766,417,95,154,1],
-  ],[
-    ['frame',-92,35,559,159],['frame',472,24,549,138,1],['sluice',-47,137,181,272,1],
-    ['sluice',809,128,228,271],['tower',144,240,90,133],['plinth',669,255,150,119],['rail',-46,413,535,65],['rail',529,425,480,45],
-  ],[
-    ['arch',-65,-30,219,573,1],['arch',790,-22,232,564],
-    ['tusk',92,198,142,250],['tusk',699,200,137,215,1],['tusk',213,221,90,149],['tusk',617,223,83,141,1],
-    ['root',-37,387,367,130],['crown',615,391,372,112],['crown',422,405,206,75],
-  ],
-];
-function passages(c,s,cam,image){
-  const parts=[
-    [['pier',-170,-136,152,238],['beam',-71,-125,225,19],['steps',61,71,144,98]],
-    [['vault',-195,-152,384,106],['pottery',-157,74,238,74],['urn',118,51,53,65]],
-    [['gallery',-213,-99,425,127],['spire',-123,45,75,65],['chime',98,39,15,53]],
-    [['frame',-202,-123,258,102],['sluice',86,-69,113,141],['rail',-197,83,220,26]],
-    [['tusk',-135,-60,80,198],['tusk',64,-63,81,173,1],['root',-160,104,179,79]],
-  ][s.roomIndex];
-  for(const zone of s.duelZones.slice(1)){
-    const p=zone.approach[0],x=p.x+(cam.x-p.x)*.29,y=p.y+(cam.y-p.y)*.24;
-    if(!visible(cam,x-255,y-167,520,364))continue;
-    c.save();c.globalAlpha=.35;
-    for(const [key,dx,dy,w,h,flip] of parts)drawRoomCut(c,image,s.roomIndex,key,x+dx,y+dy,w,h,flip);
-    c.restore();
-  }
-}
-function drawGalleries(c,g,cam,image){
-  if(!image)return;
-  const s=g.scene,id=s.roomIndex;
-  passages(c,s,cam,image);
-  for(const [n,z] of s.duelZones.entries()){
-    const cx=z.x+480,cy=z.y+270,dx=(cam.x-cx)*.31,dy=(cam.y-cy)*.28;
-    if(!visible(cam,z.x-170+dx,z.y-170+dy,1300,880))continue;
-    const mirror=n===1;
-    c.save();c.translate(z.x+dx,z.y+dy);
-    if(mirror){c.translate(960,0);c.scale(-1,1);}
-    for(const [key,x,y,w,h,flip] of galleryParts[id]){
-      const depth=(n===2&&(x>620||x<140))?1.27:1;
-      const lift=n===0?0:n===1?(x%3===0?54:-36):(x>620?-62:39);
-      c.globalAlpha=key==='hall'||key==='gallery'?.42:.53;
-      drawRoomCut(c,image,id,key,x+(1-depth)*w*.5,y+lift,w*depth,h*depth,flip);
-    }
-    // A tinted veil places this tier behind active collision outlines.
-    c.restore();
-  }
 }
 function chain(c,x,top,bottom,sway,color,span=16){
   if(bottom<=top)return;
@@ -288,31 +227,19 @@ function growth(c,s,solid,cam,t,image){
   }else if(i===4)kelp(c,p.x,p.y+1,3,24,t);
   c.restore();
 }
-const bankPatches=[
-  [10,70,39,30],[69,10,50,28],[255,275,67,15],[102,122,70,46],[108,226,14,12],
-];
-function bank(c,s,cam,image,upper){
-  const p=style[s.roomIndex],hw=VIEW.w*.66/cam.scale;
-  const left=Math.floor((cam.x-hw)/32)*32-32,right=Math.ceil((cam.x+hw)/32)*32+32;
+function bank(c,s,cam,upper){
+  const p=style[s.roomIndex],hw=VIEW.w*.68/cam.scale;
+  const left=Math.floor((cam.x-hw)/16)*16-128,right=Math.ceil((cam.x+hw)/16)*16+128;
   const sample=upper?roofAt:floorAt,sign=upper?-1:1,edge=[];
   for(let x=left;x<=right;x+=16)edge.push([x,sample(x,s)]);
   const outside=upper?-900:s.height+900;
   c.save();c.beginPath();for(const xy of edge)c.lineTo(...xy);c.lineTo(right,outside);c.lineTo(left,outside);c.closePath();
   c.fillStyle=p.black;c.fill();c.clip();
-  const patch=bankPatches[s.roomIndex];
-  for(let x=left-16;x<right+64;x+=96){
-    const y=sample(x+48,s);
-    const grad=c.createLinearGradient(0,y-sign*17,0,y+sign*126);grad.addColorStop(0,p.rim);grad.addColorStop(.22,p.rock);grad.addColorStop(.88,p.black);
-    c.fillStyle=grad;c.fillRect(x,Math.min(y-sign*24,y+sign*145),97,169);
-    if(image){
-      c.globalAlpha=.32;
-      c.drawImage(image,patch[0]*image.width/640,patch[1]*image.height/360,patch[2]*image.width/640,patch[3]*image.height/360,x,Math.min(y-sign*15,y+sign*85),97,100);
-      c.globalAlpha=1;
-    }
-  }
+  // Follow the continuous terrain profile, including along sloped floors and roofs.
+  stroke(c,edge,p.rock+'70',126);stroke(c,edge,p.rock,66);stroke(c,edge,p.rim+'94',18);
   for(let j=0;j<4;j++){
     const line=edge.map(([x,y])=>[x,y+sign*(j*8+Math.sin(x*.015+j)*2)]);
-    stroke(c,line,j%2?p.black+'ac':p.rim+'a0',j===0?4:1.4);
+    stroke(c,line,j%2?p.black+'ac':p.rim+'a0',j===0?3:1.4);
   }
   c.restore();
 }
@@ -377,20 +304,22 @@ function showDevice(c,s,device,g,time,image){
 }
 export function drawRoomArchitecture(c,g,cam,time,image){
   const s=g.scene;if(s.roomIndex==null)return;
-  const col=style[s.roomIndex];
   c.save();
-  drawGalleries(c,g,cam,image);
-  bank(c,s,cam,image,true);bank(c,s,cam,image,false);
+  bank(c,s,cam,true);bank(c,s,cam,false);
+  for(const solid of s.solids)moorings(c,s,solid,cam,time,image);
+  route(c,s,cam,g);
+  for(const device of s.roomDevices)if(cam.visible(device.x,device.y,155))showDevice(c,s,device,g,time,image);
+  c.restore();
+}
+export function drawRoomForeground(c,g,cam,time,image){
+  const s=g.scene,col=style[s.roomIndex];
+  c.save();
   for(const solid of s.solids){
-    moorings(c,s,solid,cam,time,image);
     if(!visible(cam,solid.x,solid.y,solid.w,solid.h))continue;
     clipSolid(c,solid,col);
     drawRoomCut(c,image,s.roomIndex,solid.cut,solid.x,solid.y,solid.w,solid.h,solid.flip);
     c.beginPath();for(const q of solid.points)c.lineTo(q.x,q.y);c.closePath();c.strokeStyle=col.rim+'84';c.lineWidth=1.8;c.stroke();
     growth(c,s,solid,cam,time,image);
   }
-  route(c,s,cam,g);
-  for(const device of s.roomDevices)if(cam.visible(device.x,device.y,155))showDevice(c,s,device,g,time,image);
   c.restore();
 }
-

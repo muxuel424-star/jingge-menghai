@@ -1,16 +1,18 @@
 import { bell,bells,plates,eaves,strings,grid } from '../sim/systems/duel-common.js';
 import { drawRoomCut } from './duel-room-world.js';
+import { ROOM_ART,cutBounds } from '../data/duel-rooms.js';
 
 function wire(c,x,y,xx,yy,ink,width){
   c.beginPath();c.moveTo(x,y);c.lineTo(xx,yy);c.strokeStyle=ink;c.lineWidth=width;c.stroke();
 }
 
+const bronzeBell=cutBounds(ROOM_ART[0].cuts.bell);
 function runner(c,image,s){
   const t=s?.score?s.time-s.score.bellAt:20;
   const swing=t>=0&&t<2.5?Math.sin(t*10.7)*.24*Math.exp(-1.6*t):0;
-  c.save();c.translate(bell.x,bell.y-73);c.rotate(swing);
-  wire(c,0,-65,0,0,'#172f33',5);wire(c,-1,-65,-1,0,'#b7a56b',1.4);
-  drawRoomCut(c,image,0,'bell',-42,-9,84,101);c.restore();
+  const w=bronzeBell.w*960,h=bronzeBell.h*540;
+  c.save();c.translate(bell.x,bronzeBell.y*540);c.rotate(swing);
+  drawRoomCut(c,image,0,'bell',-w/2,0,w,h);c.restore();
 }
 function potter(c,image,s){
   for(const [i,p] of plates.entries()){

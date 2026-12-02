@@ -27,7 +27,7 @@ export const DIALOGUE = {
   'item.bait': '梦糖', 'item.haste': '疾游鳍符', 'item.heal': '海葵药剂',
   'item.smoke': '墨囊', 'item.sonar': '回声海螺',
   'item.foamPearl':'浮沫珠', 'item.ballastWeight':'压舱坠', 'item.echoPrism':'折光晶', 'item.heatCore':'耐热炉心', 'item.boneWhistle':'鲸骨哨',
-  'item.planktonLure': '浮游诱饵', 'item.echoCharge': '鲸歌电池',
+  'item.planktonLure': '浮游诱饵', 'item.echoCharge': '鲸歌电池', 'item.souvenir': '纪念品',
   'level.1.name': '翡翠浅湾', 'level.1.client': '小满，8岁',
   'level.1.line': '目标：小满。转学前夜紧张到睡不着，橡皮都掰断了。送她一个好梦！',
   'level.1.summary': '明天转学，紧张失眠',
@@ -86,6 +86,7 @@ export const DIALOGUE = {
   'teach.grate': '等光栅熄灭再冲！', 'teach.stop': '停下来！看看钟！',
   'boss.grok.name': 'Grok前辈', 'boss.grok.role': '哥特见习生',
   'boss.grok.enter': '新来的？这片归我管——放马过来！',
+  'boss.grok.phase1': '这片水归我管——站稳了！',
   'boss.grok.phase2': '还不跑？有点意思！',
   'boss.grok.gate': '那是什么歌……唱啊！让我听听！',
   'boss.grok.phase3': '不凶一点，大家都会走掉——全力来了！',
@@ -94,6 +95,7 @@ export const DIALOGUE = {
   'boss.grok.hide': '看台伏击', 'boss.grok.finale': '终极·别过来！',
   'boss.qwen.name': '千问前辈', 'boss.qwen.role': '青花女官',
   'boss.qwen.enter': '擅闯窑心！按规矩，先过我这关！',
+  'boss.qwen.phase1': '先数清了几只碗，再谈闯窑心。',
   'boss.qwen.phase2': '规矩就是我的盾——看招！',
   'boss.qwen.gate': '这一调……让我听完！',
   'boss.qwen.phase3': '全部碎掉吧！碎了就不用再数了！',
@@ -102,6 +104,7 @@ export const DIALOGUE = {
   'boss.qwen.rule': '规矩·半场封锁', 'boss.qwen.finale': '终极·摔盘子',
   'boss.gemini.name': 'Gemini前辈', 'boss.gemini.role': '紫猫潜行者',
   'boss.gemini.enter': '喵！又来一个！陪我玩到你趴下！',
+  'boss.gemini.phase1': '别急着走喵，猫还没玩够。',
   'boss.gemini.phase2': '躲得不错喵！他躲了三年都没被找到！',
   'boss.gemini.gate': '这个调子……他哼过！',
   'boss.gemini.phase3': '不许结束！结束了就没人来找我了！',
@@ -110,6 +113,7 @@ export const DIALOGUE = {
   'boss.gemini.yarn': '弹射线球', 'boss.gemini.finale': '终极·炸毛',
   'boss.zhipu.name': '智谱前辈', 'boss.zhipu.role': '黑白执事',
   'boss.zhipu.enter': '踏上棋盘了？第一步就是错着！',
+  'boss.zhipu.phase1': '棋还没下完，谁许你动了？',
   'boss.zhipu.phase2': '所有棋路我都算过——除了明天还得上班！',
   'boss.zhipu.gate': '这一手不在棋谱上……',
   'boss.zhipu.phase3': '那就掀棋盘！全部塌掉！',
@@ -118,6 +122,7 @@ export const DIALOGUE = {
   'boss.zhipu.ko': '劫争·四面封锁', 'boss.zhipu.finale': '终极·弃子',
   'boss.claude.name': 'Claude女仆长', 'boss.claude.role': '鲸宫首席',
   'boss.claude.enter': '最后一班了。来吧，全力出手！',
+  'boss.claude.phase1': '这一殿的弦，今夜只为我响。',
   'boss.claude.phase2': '这盏灯我擦了三十年！想接手，先赢我！',
   'boss.claude.gate': '唱得好！再大声一点！',
   'boss.claude.phase3': '接住它！接不住就再来一晚！',
@@ -190,5 +195,9 @@ export const DIALOGUE = {
   'fx.evolve': '进化！→ {tier}级', 'fx.area': 'AREA {n}-{i}', 'fx.fragment': '心事 GET！',
 };
 
-export const text = key => DIALOGUE[key] ?? key;
+export function text(key){
+  if(Object.hasOwn(DIALOGUE,key))return DIALOGUE[key];
+  const label=String(key??'');
+  return label.includes('.')?'':label;
+}
 export const fmt = (key, vars = {}) => text(key).replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));

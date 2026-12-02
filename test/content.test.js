@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LEVELS, BOSSES, SPECIES, ITEMS, DIALOGUE } from '../src/data/index.js';
+import { readdirSync,readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { LEVELS, BOSSES, SPECIES, ITEMS, DIALOGUE,UPGRADES,text,fmt } from '../src/data/index.js';
+import { SOUVENIRS,AFTER_STORIES,CODEX_FIELDS } from '../src/data/narrative.js';
+import { SEA_ITEMS } from '../src/data/sea-facilities.js';
 import { TUNING } from '../src/data/tuning.js';
 import { Terrain } from '../src/sim/terrain.js';
 
@@ -14,6 +19,40 @@ function findMissingText(value, missing = new Set()) {
   }
   return missing;
 }
+
+test('literal and generated display keys resolve, including all fifteen boss phase lines',()=>{
+  const root=fileURLToPath(new URL('../src/',import.meta.url)),keys=new Set();
+  for(const file of readdirSync(root,{recursive:true}).filter(name=>name.endsWith('.js'))){
+    const source=readFileSync(path.join(root,file),'utf8');
+    if(!/import\s*\{[^}]*\b(?:text|fmt)\b[^}]*\}\s*from/.test(source))continue;
+    for(const call of source.matchAll(/\b(?:text|fmt)\(([^)]+)/g)){
+      for(const [,key] of call[1].matchAll(/['"]([\w]+(?:\.[\w]+)+)['"]/g))keys.add(key);
+    }
+    if(path.basename(file)==='screens.js')for(const [,id] of source.matchAll(/\bt\(['"](\w+)['"]\)/g))keys.add('ui.'+id);
+  }
+  for(const {key,phases,skills} of Object.values(BOSSES)){
+    for(const phase of phases)keys.add('boss.'+key+'.phase'+phase.phase);
+    for(const line of ['enter','gate','defeat','name','role'])keys.add('boss.'+key+'.'+line);
+    for(const skill of skills)keys.add('counter.'+skill.counter);
+  }
+  for(const level of LEVELS){
+    for(const scene of [level.surface,level.deep])for(const beat of scene.beats)keys.add('level.'+level.level+'.'+beat.key);
+    for(const frag of level.surface.fragments)if(frag.condition)keys.add('teach.hidden.'+frag.condition);
+  }
+  for(const key of Object.keys({...ITEMS,...SEA_ITEMS,souvenir:true}))keys.add('item.'+key);
+  for(const field of CODEX_FIELDS)keys.add('codex.'+field);
+  for(const id of Object.keys(UPGRADES))keys.add('ui.upg.'+id);
+  for(const outcome of ['FADED','RESCUED','DEVOURED']){
+    keys.add('ui.failure.'+outcome);keys.add('cinema.'+outcome.toLowerCase());
+  }
+  for(const kind of ['perfect','good','miss'])keys.add('ui.'+kind);
+  const missing=findMissingText({SOUVENIRS,AFTER_STORIES});
+  for(const key of keys)if(!Object.hasOwn(DIALOGUE,key)||!text(key))missing.add(key);
+  assert.deepEqual([...missing],[]);
+  assert.equal(text('boss.missing.phase1'),'');
+  assert.equal(fmt('missing.message',{n:3}),'');
+  assert.equal(text('深海回声'),'深海回声');
+});
 
 test('five independent dreams have the required authored content and valid text keys', () => {
   assert.equal(LEVELS.length, 5);

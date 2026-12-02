@@ -144,8 +144,17 @@ function sample(clip,phase){
  return clip.blend;
 }
 
+// Include the current cel, squash, lean, camera and shake in the HUD clearance.
+function screenRect(c,x,y,w,h){
+ const m=c.getTransform(),cx=x+w/2,cy=y+h/2;
+ const halfW=(Math.abs(m.a)*w+Math.abs(m.c)*h)/2,halfH=(Math.abs(m.b)*w+Math.abs(m.d)*h)/2;
+ const px=m.a*cx+m.c*cy+m.e,py=m.b*cx+m.d*cy+m.f;
+ return {left:(px-halfW)/c.canvas.width,right:(px+halfW)/c.canvas.width,
+  top:(py-halfH)/c.canvas.height,bottom:(py+halfH)/c.canvas.height};
+}
+
 /** Shared continuous sampling for the hero and palace idle portrait. */
-export function drawCycle(c,clip,phase,x,y,height,dir=1,opacity=1){
+export function drawCycle(c,clip,phase,x,y,height,dir=1,opacity=1,measure=false){
  if(opacity<=0)return;
  if(clip.motion){
   const pos=framePosition(clip,phase),from=Math.floor(pos);
@@ -159,12 +168,16 @@ export function drawCycle(c,clip,phase,x,y,height,dir=1,opacity=1){
   c.rotate(angle*offset);const scale=magnification**offset;c.scale(scale,scale);
   c.globalAlpha*=opacity;c.imageSmoothingQuality='high';
   c.drawImage(frame.image,frame.x,frame.y,clip.w,clip.h,-width/2,-height/2,width,height);
-  c.restore();return;
+  const bounds=measure?screenRect(c,-width/2,-height/2,width,height):null;
+  c.restore();return bounds;
  }
  const frame=sample(clip,phase),scale=height/clip.h;
  const left=-(clip.w/2+clip.margin+(clip.offsetX||0))*scale,top=-(clip.h/2+clip.margin+(clip.offsetY||0))*scale;
  c.save();c.translate(x,y);c.scale(dir,1);c.globalAlpha*=opacity;
- c.drawImage(frame,left,top,(clip.w+clip.margin*2)*scale,(clip.h+clip.margin*2)*scale);c.restore();
+ const w=(clip.w+clip.margin*2)*scale,h=(clip.h+clip.margin*2)*scale;
+ c.drawImage(frame,left,top,w,h);
+ const bounds=measure?screenRect(c,left,top,w,h):null;
+ c.restore();return bounds;
 }
 
 export class Animator {
@@ -210,10 +223,10 @@ export class Animator {
   const t=clamp(this.turnAge/(p.jetAssist ? .12 : A.turnHold));
   this.facing=this.turnFrom+(this.turnTo-this.turnFrom)*smooth(t);this.turn=Math.sin(t*Math.PI);
  }
- pose(c,cycles,state,clock,phase,height,opacity){
+ pose(c,cycles,state,clock,phase,height,opacity,measure){
   let clip=cycles[state],progress=clip.loop?phase:clock/clip.duration;
   if(state==='dash'&&clock>=clip.duration){clip=clip.steady||clip;progress=phase;}
-  drawCycle(c,clip,progress,0,0,height,1,opacity);
+  return drawCycle(c,clip,progress,0,0,height,1,opacity,measure);
  }
  draw(c,cycles,p,x,y){
   const height=p.form ? A.height[0]*p.r/T.player.radius : A.height[p.tier],blend=smooth(this.fade);
@@ -264,7 +277,7 @@ export class Animator {
   // Carry the change of action through the body, including its first readable bite frame.
   const anticipation=this.old?Math.sin(blend*Math.PI)*.035:0;
   c.scale(1-anticipation,1+anticipation);
-  this.pose(c,cycles,this.state,this.clock,this.phase,height,1);
+  this.screenBounds=this.pose(c,cycles,this.state,this.clock,this.phase,height,1,p.form&&p.combo>=2&&p.comboTimer>0);
   c.restore();
  }
 }

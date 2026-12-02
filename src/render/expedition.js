@@ -3,6 +3,8 @@ import { paintSprite } from './habitat-art.js';
 import { P, mix } from './palette.js';
 import { drawExpeditionHUD } from './hud/draw.js';
 import { paintedWaterline } from './biome/fx.js';
+import { BIOMES, waterStops, worldUnitsPerMetre } from '../data/biomes.js';
+import { drawShallowWater } from './biome/water.js';
 
 const TAU=Math.PI*2;
 const UI='"Microsoft YaHei UI","Microsoft YaHei",sans-serif';
@@ -14,23 +16,12 @@ const skyPalettes=[
  ['#5c62a1','#edcbd6','#ffe9b9'],['#765687','#f5aa8a','#ffe2a2'],['#466a93','#efc8a1','#ffeab0'],
 ];
 
-const columnLights=['#9cfade','#a3cfb9','#bba7f6','#e4b77c','#9fbbdd'];
-// The bands are depths below the surface, so diving and a whole-sea view see
-// exactly the same water column. In particular the crystal vaults sit in blue
-// water, while the violet belongs to the rock.
-const chartWater=[
- ['#84efcd','#19a99e','#107f8b','#125a74','#10394e','#142e40'],
- ['#a7cbb1','#54978a','#336d6a','#2b565a','#273e48','#222f3c'],
- ['#8ed9e6','#388db3','#266491','#19456d','#192e51','#172341'],
- ['#81d4ca','#30948d','#236e78','#1a505e','#183949','#142e3b'],
- ['#80b9cd','#397c98','#225672','#153958','#102b40','#0b2030'],
-];
-const waterDepths=[0,.07,.25,.5,.78,1];
+const columnLights=['#d7f8a7','#ddc795','#c2a1ff','#ec9b68','#91a2ef'];
 const rayImages=new Map();
 function sunRay(region){
   if(rayImages.has(region))return rayImages.get(region);
   const strip=document.createElement('canvas');strip.width=96;strip.height=256;
-  const ctx=strip.getContext('2d'),rgb=region===1?'255,232,181':'192,255,236';
+  const ctx=strip.getContext('2d'),rgb=['255,248,182','229,207,147','211,175,254','138,193,164','146,154,227'][region];
   for(let y=0;y<strip.height;y++){
     const d=y/(strip.height-1),width=11+35*d,alpha=.19*(1-d)**1.8;
     const wash=ctx.createLinearGradient(48-width,0,48+width,0);
@@ -43,11 +34,12 @@ function sunRay(region){
 }
 
 function chartLight(c,g,cam,line,time){
-  const tones=chartWater[g.scene.chart],bottom=cam.screenY(g.scene.height);
-  const water=c.createLinearGradient(0,line,0,bottom);
-  for(let i=0;i<tones.length;i++)water.addColorStop(waterDepths[i],tones[i]);
+  const tones=BIOMES[g.scene.chart].waterColors;
+  const fullDepth=(g.scene.height-g.scene.waterline)/worldUnitsPerMetre;
+  const water=c.createLinearGradient(0,cam.screenY(g.scene.waterline),0,cam.screenY(g.scene.height));
+  waterStops(fullDepth).forEach((depth,i)=>water.addColorStop(depth/fullDepth,tones[i]));
   c.fillStyle=water;c.fillRect(0,0,VIEW.w,VIEW.h);
-  const reach=(g.scene.height-g.scene.waterline)*[.38,.24,.31,.20,.28][g.scene.chart];
+  const reach=[430,170,230,135,110][g.scene.chart]*worldUnitsPerMetre;
   if(line+reach*cam.scale<0)return;
   const gap=1950;
   const left=cam.x-VIEW.w*.5/cam.scale,right=cam.x+VIEW.w*.5/cam.scale;
@@ -106,7 +98,10 @@ export function openBackdrop(c,g,cam,time,atlas){
   c.lineTo(VIEW.w+20,VIEW.h+20);c.lineTo(-12,VIEW.h+20);c.closePath();c.clip();
   const depth=Math.max(0,cam.y-g.scene.waterline);
   const tint=clamp(depth/(g.scene.height-g.scene.waterline));
-  if(g.scene.chart!=null)chartLight(c,g,cam,line,time);
+  if(g.scene.chart!=null){
+    chartLight(c,g,cam,line,time);
+    drawShallowWater(c,g.scene.chart,cam,line,time,depth/worldUnitsPerMetre);
+  }
   else{
     const water=c.createLinearGradient(0,horizon,0,Math.max(horizon+1,VIEW.h));
     water.addColorStop(0,mix(sea.hi,'#061326',.4+tint*.57));
@@ -243,9 +238,9 @@ function roomBearing(c,g,cam){
   c.fillStyle='#0a1c29df';c.strokeStyle=b.down?'#98e7be':d.accent;c.lineWidth=1.8;
   c.beginPath();c.moveTo(12,0);c.lineTo(-4,-7);c.lineTo(-1,0);c.lineTo(-4,7);c.closePath();c.fill();c.stroke();c.restore();
 }
-export function expeditionHUD(c,g,cam){
+export function expeditionHUD(c,g,cam,heroBounds){
   c.save();drawThreatArrows(c,g,cam);c.restore();
-  g.hudTaskHotspot=drawExpeditionHUD(c,g,cam);
+  g.hudTaskHotspot=drawExpeditionHUD(c,g,cam,heroBounds);
   if(cam)roomBearing(c,g,cam);
 }
 

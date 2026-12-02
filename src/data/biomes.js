@@ -1,3 +1,20 @@
+export const worldUnitsPerMetre=10;
+const waterColors=[
+  ['#96dd88','#34ad5a','#388128','#1f5c38','#15423d','#11232d'],
+  ['#acb479','#698b55','#62683b','#37472e','#31331f','#181f14'],
+  ['#c181e4','#583cbe','#6c2985','#281a5b','#32143d','#150e2f'],
+  ['#47947c','#2b6673','#215441','#183a3f','#103226','#0a1f22'],
+  ['#5d59c9','#245399','#292267','#162b4b','#161235','#09162a'],
+];
+
+// Distances are the same metres shown on the dive gauge. The shorter seas
+// fit the last two deep-water colours between the 700 m shelf and their bed.
+export function waterStops(fullDepth){
+  const shelf=Math.min(700,fullDepth*.88);
+  const lower=fullDepth>1600?1600:(shelf+fullDepth)/2;
+  return [0,Math.min(120,shelf*.36),Math.min(320,shelf*.72),shelf,lower,fullDepth];
+}
+
 const spec = [
   ['bay','翡翠浅湾','阳光、珊瑚和潮池','潮汐','退潮了，鱼都躲进潮池','dust needle jadeDolphin','潮汐水轮','wheel','coralSpawn',120,20,'#7ef0c8',[.76,1],'sunlit',[392,494,659],['开动水轮三圈','在退潮潮池吞食 5 尾','聚群产卵时吞食 8 尾'],[1,5,8]],
   ['wreck','沉船古渡','桅索、青花和渔火','船舱视锥','船舱压暗视野，鲸歌或提灯能照亮前路','lanternShrimp porcelainShark greatShark','沉船船钟','shipBell','deckFall',60,5,'#e4ba83',[.22,.74],'timber',[130.81,196,293.66],['咬响船钟召来鱼群','借鲸歌照亮船舱','穿过断裂甲板的新通道'],[1,1,1]],
@@ -6,7 +23,7 @@ const spec = [
   ['abyss','远灯海沟','鲸骨、暗潮和生物光','黑暗声呐','短按鲸歌发出声呐，暗处轮廓会短暂显现','lanternShrimp bellSquid archiveWhale','共鸣鲸骨','whaleBone','migration',90,7,'#a4e6ef',[.08,1],'whalefall',[73.42,110,146.83],['敲响鲸骨开启夹廊','用声呐发现 5 尾暗处猎物','乘一次骨鲸迁徙的尾流'],[1,5,1]],
 ];
 export const BIOMES=spec.map(([key,name,motif,rule,tip,chain,device,kind,event,period,duration,hudTint,danger,bed,notes,titles,targets],i)=>({
-  key,name,motif,rule,tip,chain:chain.split(' '),hudTint,danger,
+  key,name,motif,rule,tip,chain:chain.split(' '),hudTint,danger,waterColors:waterColors[i],
   interact:{kind,name:device},event:{kind:event,period,duration},audio:{bed,notes,reverb:[.18,.52,.68,.26,.86][i]},
   challenges:titles.map((title,j)=>({id:key+'-challenge-'+j,title,target:targets[j],pearls:8+i*2+j*3,regional:true})),
 }));

@@ -12,7 +12,7 @@ export function mountVoyage(root,progress,onSelect){
     rail.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
     card.innerHTML=`<div class="voyage-photo"><img class="sea-thumb" src="${preview[i]}" alt=""><img class="sea-shadow" src="${silhouette[i]}" alt=""></div><div class="voyage-caption"><strong>${s.landmark}</strong><p>${s.hint}</p><small>${s.specialty} · ${known?'首次胜利　珍珠 ×'+s.pearls+(s.unlock.length?' · '+s.unlock.join('、'):''):'击败前一处首领后揭晓'}</small></div>`;
     const url=getV3Movie('sea-teaser',i);if(url&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-      const vid=document.createElement('video');Object.assign(vid,{src:url,autoplay:true,loop:true,muted:true,playsInline:true});card.firstElementChild.prepend(vid);
+      const vid=document.createElement('video');Object.assign(vid,{src:url,poster:preview[i],autoplay:true,loop:true,muted:true,playsInline:true});card.firstElementChild.prepend(vid);
     }
     if(!initial&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       card.animate([{transform:'perspective(650px) rotateY(-13deg) translateX(-4px)',opacity:.6},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'});

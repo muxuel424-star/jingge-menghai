@@ -19,17 +19,6 @@ function bellChamber(c,s){
   }
   const t=s.time-s.score.bellAt;
   if(t>=2.5)return;
-  c.save();c.translate(bell.x,bell.y-60);c.rotate(Math.sin(t*10.7)*.44*Math.exp(-1.6*t));
-  // Model the bell lip in front of the painted bell. Lip and clapper swing
-  // around the hanging eye; ripples stay in water after the bell has moved.
-  const metal=c.createLinearGradient(-42,0,42,0);
-  metal.addColorStop(0,'#57412d');metal.addColorStop(.3,'#d6ac55');metal.addColorStop(.55,'#846038');metal.addColorStop(.84,'#b8954b');metal.addColorStop(1,'#4e3d2d');
-  c.beginPath();c.moveTo(-13,1);c.quadraticCurveTo(-31,12,-32,40);c.quadraticCurveTo(-34,53,-43,61);
-  c.quadraticCurveTo(0,73,43,61);c.quadraticCurveTo(32,49,31,38);c.quadraticCurveTo(28,11,13,1);c.closePath();
-  c.fillStyle=metal;c.fill();stroke(c,'#513a2c',2);
-  oval(c,0,61,42,7,'#4d3b2d','#e9c57a',2);oval(c,Math.sin(t*14)*8,62,7,7,'#99703e');
-  for(let i=-1;i<=1;i++){oval(c,i*17,33,4,4,null,'#edd196',1.5);}
-  c.restore();
   for(let j=0;j<3;j++){const u=(t-j*.16)/1.32;if(u<0||u>1)continue;
     c.save();c.globalAlpha=(1-u)*.9;oval(c,bell.x,bell.y,19+u*236,8+u*119,null,'#ffdd89',3.5*(1-u)+.7);c.restore();
   }

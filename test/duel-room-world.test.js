@@ -1,11 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {makeDuelRoom} from '../src/data/duel-rooms.js';
+import {makeDuelRoom,ROOM_ART} from '../src/data/duel-rooms.js';
 import {floorAt,roofAt,solidContains} from '../src/sim/terrain.js';
 import {bell,bells,eaves,strings} from '../src/sim/systems/duel-common.js';
 import {createDuel} from '../src/sim/systems/chart-duel.js';
 import {duelHeights} from '../src/sim/systems/duel-pose.js';
 import {roomDeviceReady,tickRoomDevices} from '../src/sim/systems/duel-room.js';
+
+test('every foreground hull traces a normalized contour in the named room painting',()=>{
+  for(const [id,art] of ROOM_ART.entries()){
+    assert.equal(art.source,'assets/side/sea-charts/room-'+id+'.avif');
+    for(const shape of Object.values(art.cuts)){
+      assert.ok(shape.length>=3&&shape.every(pt=>pt.length===2&&pt.every(n=>n>=0&&n<=1)));
+    }
+    for(const solid of makeDuelRoom(id).solids){
+      const shape=art.cuts[solid.cut];assert.equal(solid.points.length,shape.length);
+      for(const [i,[u,v]] of shape.entries()){
+        const x=(solid.points[i].x-solid.x)/solid.w,y=(solid.points[i].y-solid.y)/solid.h;
+        assert.ok(Math.abs(u-(solid.source.x+(solid.flip?1-x:x)*solid.source.w))<1e-8);
+        assert.ok(Math.abs(v-(solid.source.y+y*solid.source.h))<1e-8);
+      }
+    }
+  }
+});
 
 function isClear(room,x,y,r){
   return x>=r&&x<=room.width-r&&y>=roofAt(x,room)+r&&y<=floorAt(x,room)-r&&

@@ -7,8 +7,12 @@
 # Archive of the original 3D prototype is kept locally.
 /assets/*
 !/assets/side/
+!/assets/audio/
+/assets/audio/*
+!/assets/audio/expedition/
 /src/*
 !/src/main.js
+!/src/ocean/
 !/src/expedition-main.js
 !/src/data/
 !/src/sim/
@@ -21,6 +25,10 @@
 !/tools/smoke.cjs
 !/tools/perf.cjs
 !/tools/verify-rebuild-v3.cjs
+!/tools/room-cut-preview.cjs
+!/tools/verify-room-backdrops.cjs
+!/tools/verify-v31-screen.cjs
+!/tools/capture-water-colors.cjs
 !/tools/audio-check.cjs
 !/tools/motion-check.cjs
 !/tools/architecture-check.cjs

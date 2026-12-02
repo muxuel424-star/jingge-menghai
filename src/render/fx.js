@@ -34,7 +34,7 @@ export class Effects {
   bus.on('fragment.collect',p=>{this.story=text('fx.fragment')+' '+text(p.textKey);this.storyT=A.fragmentTtl;});
   bus.on('item.pickup',p=>{
    const key='item.'+p.key,name=text(key);
-   if(name!==key){this.notice=name+' GET!';this.noticeT=A.noticeTtl;}
+   if(name){this.notice=name+' GET!';this.noticeT=A.noticeTtl;}
   });
   bus.on('melody.collect',()=>{this.notice=text('ui.melody');this.noticeT=A.noticeTtl;});
   bus.on('song.release',p=>{

@@ -1,11 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Expedition,expeditionProgress} from '../src/sim/expedition.js';
-import {BIOMES} from '../src/data/biomes.js';
+import {BIOMES,waterStops,worldUnitsPerMetre} from '../src/data/biomes.js';
+import {OPEN_SEAS} from '../src/data/expedition.js';
 import {tickBiome,sonarPulse,biomeSong} from '../src/sim/systems/biome.js';
 import {tickTide} from '../src/sim/systems/tide.js';
 import {updateChartForage} from '../src/sim/systems/chart-forage.js';
 import {wildlifeVisible} from '../src/sim/systems/darkness.js';
+
+test('each water column reaches its own bed and changes hue at every authored depth',()=>{
+  const hue=hex=>{
+    const [r,g,b]=hex.slice(1).match(/../g).map(n=>parseInt(n,16));
+    const hi=Math.max(r,g,b),d=hi-Math.min(r,g,b);
+    return ((hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360;
+  };
+  for(const sea of OPEN_SEAS){
+    const fullDepth=(sea.height-sea.waterline)/worldUnitsPerMetre,stops=waterStops(fullDepth);
+    assert.deepEqual(stops.slice(0,4),[0,120,320,700]);
+    assert.ok(stops[4]>700&&stops[4]<fullDepth);
+    assert.equal(stops[5],fullDepth);
+    const hues=BIOMES[sea.chart].waterColors.map(hue);
+    for(let i=1;i<hues.length;i++){
+      const delta=Math.abs(hues[i]-hues[i-1]);
+      assert.ok(Math.min(delta,360-delta)>=25,sea.name+' depth '+stops[i]);
+    }
+  }
+  assert.deepEqual(waterStops(2400),[0,120,320,700,1600,2400]);
+});
 
 test('all five contracts are resident, playable food chains with local first-entry challenges',()=>{
   const g=new Expedition().start();

@@ -20,22 +20,27 @@ for src,name,start,duration in items:
 
 # Encode the playable movies directly from the original Flow downloads. Encoding
 # the previously packed 352px gate or 896px boss shot would preserve their blur.
-def offline(source, dest, start, duration, rate):
+def offline(source, dest, start, duration, rate=None):
     if not source.exists():
         return
     temp = dest.with_suffix('.tmp.mp4')
     with tempfile.TemporaryDirectory() as work:
+        fps=20 if rate is None else 24
+        target=rate or (260 if dest.stem=='home-title-loop' else 300)
         base=['ffmpeg','-y','-loglevel','error','-ss',str(start),'-i',str(source),
-              '-t',str(duration),'-map','0:v:0','-an','-vf','fps=24,scale=1280:720:flags=lanczos',
-              '-c:v','libaom-av1','-cpu-used','4' if dest.stem=='expedition-dive' else '6',
-              '-row-mt','1','-threads','4','-b:v',f'{rate}k',
-              '-pix_fmt','yuv420p','-passlogfile',str(Path(work)/'stats')]
+              '-t',str(duration),'-map','0:v:0','-an','-vf',f'fps={fps},scale=1280:720:flags=lanczos',
+              '-c:v','libaom-av1','-cpu-used','4' if dest.stem=='expedition-dive' else '5',
+              '-row-mt','1','-threads','4','-pix_fmt','yuv420p',
+              '-b:v',f'{target}k','-passlogfile',str(Path(work)/'stats')]
+        if rate is None:
+            # Cap the bytes for busy scenes without forcing quiet shots to use them.
+            base+=['-crf','30']
         subprocess.run(base+['-pass','1','-f','null','-'],check=True)
         subprocess.run(base+['-pass','2','-tag:v','av01','-movflags','+faststart',str(temp)],check=True)
     temp.replace(dest)
 
-offline_items = [(SOURCE / ('jingge-v3-'+src+'.mp4'), name, start, duration,
-                  320 if name.startswith('boss') else 275) for src,name,start,duration in items[:6]]
+offline_items = [(SOURCE / ('jingge-v3-'+src+'.mp4'), name, start, duration, None)
+                 for src,name,start,duration in items[:6]]
 offline_items += [(SOURCE / 'whale-hero-breach.mp4', 'expedition-dive', 142/24, 47/24, 1800),
                   (SOURCE / 'whale-gate-reveal.mp4', 'expedition-gate', 68/24, 71/24, 460)]
 for source,name,start,duration,rate in offline_items:

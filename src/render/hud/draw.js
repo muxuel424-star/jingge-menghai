@@ -117,13 +117,13 @@ function boss(c,l,b){
   text(c,label+(info.remaining>0?'  '+info.remaining.toFixed(1)+'s':''),l.w/2,y+23,13,gold,'center',w);
   text(c,d.tipT>0?d.tip:info.guide,l.w/2,y+40,12,pearl,'center',l.w*.61);
 }
-export function drawExpeditionHUD(c,g,cam){
+export function drawExpeditionHUD(c,g,cam,heroBounds){
   const {w=VIEW.w,h=VIEW.h,touch=false}=c.canvas.hudViewport??{};
   let scan=compassCache.get(g);
   if(!scan||scan.scene!==g.scene||g.time-scan.time>.2||scan.time>g.time){
     scan={scene:g.scene,time:g.time,target:compassTarget(g)};compassCache.set(g,scan);
   }
-  const l=hudLayout(g,{w,h,touch,cam,target:scan.target});
+  const l=hudLayout(g,{w,h,touch,cam,target:scan.target,heroBounds});
   c.save();c.scale(VIEW.w/w,VIEW.h/h);
   if(l.vignette>0){const shade=c.createRadialGradient(w/2,h/2,h*.21,w/2,h/2,Math.hypot(w,h)*.51);
     shade.addColorStop(0,'#49001300');shade.addColorStop(1,'#ab1837');c.save();c.globalAlpha=l.vignette;c.fillStyle=shade;c.fillRect(0,0,w,h);c.restore();}
@@ -155,10 +155,11 @@ export function drawExpeditionHUD(c,g,cam){
   if(l.lowOxygen!==null){
     text(c,'↑ 上浮换气 · 氧 '+l.lowOxygen+'%',w-m,l.depth.top-17,12,l.lowOxygen<=10?'#ff9587':gold,'right');
   }
-  if(l.combo.n>=2&&l.combo.alpha>0){
+  if(l.combo.visible){
     const k=l.combo;c.save();c.translate(k.x,k.y);c.scale(k.scale,k.scale);c.globalAlpha=k.alpha;
-    text(c,'×'+k.n,k.size*.32,0,k.size,k.n>=24?'#ff8872':k.n>=10?gold:pearl);
-    text(c,'连击',0,0,12,'#b9e4dc','right');c.restore();
+    c.beginPath();c.roundRect(-k.w/2,-k.h/2,k.w,k.h,6);c.fillStyle='rgba(5,25,34,.42)';c.fill();
+    text(c,'×'+k.n,0,-8,k.size,k.n>=24?'#ff8872':k.n>=10?gold:pearl,'center',k.w-10);
+    text(c,'连击',0,k.h/2-11,12,'#b9e4dc','center');c.restore();
   }
   if(!g.boss)tasks(c,l,g);
   c.restore();return l.task;

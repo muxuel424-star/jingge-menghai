@@ -128,7 +128,7 @@ function claudeVfx(c,s){
     for(let i=0;i<2;i++)oval(c,contact.x,contact.y,8+phase*67+i*5,3+phase*14+i*1.8,null,'#f8dfaa',1.2);
     c.restore();
   }
-  if(s.dark){c.fillStyle='#080c25a8';c.fillRect(0,0,W,H);const g=c.createLinearGradient(20,0,s.b.x,0);g.addColorStop(0,'#f9d8872e');g.addColorStop(1,'#ffd77075');
+  if(s.dark){c.fillStyle='#080c25a8';c.fillRect(-W,-H,W*3,H*3);const g=c.createLinearGradient(20,0,s.b.x,0);g.addColorStop(0,'#f9d8872e');g.addColorStop(1,'#ffd77075');
     c.fillStyle=g;c.fillRect(0,s.lampY-76,W,152);
     line(c,0,s.lampY-76,W,s.lampY-76,'#eacb805c',1);line(c,0,s.lampY+76,W,s.lampY+76,'#eacb805c',1)}
   strings.forEach((y,j)=>{const hot=s.activeString===j;
