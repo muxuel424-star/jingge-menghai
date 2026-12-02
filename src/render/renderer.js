@@ -111,12 +111,13 @@ export class Renderer {
   this.surfaceArt=surfaceArt;this.facilityArt=facilityArt;this.formArt=formArt;this.formEffects=formEffects;
  }
  resize(){
-  const box=this.canvas.getBoundingClientRect(),touch=globalThis.matchMedia?.('(pointer:coarse)').matches??false;
+  const {clientWidth:w,clientHeight:h}=this.canvas,touch=globalThis.matchMedia?.('(pointer:coarse)').matches??false;
   const pixelRatio=globalThis.devicePixelRatio||1;
-  if(this.adaptiveLandscape)VIEW.w=touch&&box.height>0&&matchMedia('(orientation: landscape)').matches
-    ?Math.round(VIEW.h*box.width/box.height):960;
-  const cssScale=box.width/VIEW.w;
-  this.canvas.hudViewport={w:box.width,h:box.height,touch};
+  this.rotatedViewport=Boolean(this.adaptiveLandscape&&touch&&
+    this.canvas.parentElement.dataset.home==='false'&&matchMedia('(orientation: portrait)').matches);
+  if(this.adaptiveLandscape)VIEW.w=touch&&h>0?Math.round(VIEW.h*w/h):960;
+  const cssScale=w/VIEW.w;
+  this.canvas.hudViewport={w,h,touch};
   const dpr=Math.min(this.hdDuel?3:VIEW.dpr,Math.max(1,cssScale*pixelRatio));
   const width=Math.round(VIEW.w*dpr),height=Math.round(VIEW.h*dpr);
   if(this.canvas.width!==width||this.canvas.height!==height){
@@ -124,14 +125,20 @@ export class Renderer {
   }
   this.dpr=dpr;
  }
+ canvasPoint(clientX,clientY){
+  const box=this.canvas.getBoundingClientRect();
+  if(this.rotatedViewport)
+   return {x:clientY-box.top,y:box.right-clientX,width:box.height,height:box.width};
+  return {x:clientX-box.left,y:clientY-box.top,width:box.width,height:box.height};
+ }
  touchTarget(game,clientX,clientY){
   const world=this.touchWorld;
   if(!world||world.scene!==game.scene||game.diveTimer>0||game.transit||game.deathScene||
      game.boss?.defeatTimer>0||game.boss?.duel?.score?.phaseLeft>.8)return null;
-  const box=this.canvas.getBoundingClientRect();
-  const px=(clientX-box.left)*this.canvas.width/box.width,py=(clientY-box.top)*this.canvas.height/box.height;
+  const {x,y,width,height}=this.canvasPoint(clientX,clientY);
+  const px=x*this.canvas.width/width,py=y*this.canvas.height/height;
   const point=world.matrix.inverse().transformPoint({x:px,y:py});
-  const slop=14*VIEW.w/box.width/this.camera.scale;
+  const slop=14*VIEW.w/width/this.camera.scale;
   let best=1,selected=null;
   const test=(kind,item,width,height,y=item.y)=>{
    const distance=Math.hypot((point.x-item.x)/(width+slop),(point.y-y)/(height+slop));

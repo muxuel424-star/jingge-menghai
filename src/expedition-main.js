@@ -12,6 +12,7 @@ import { ExpeditionHome } from './ui/expedition-home.js';
 import { bindExpeditionTouch } from './ui/expedition-touch.js';
 
 const frame=document.querySelector('#frame'),canvas=document.querySelector('#game');
+const viewport=document.querySelector('#viewport');
 const root=document.querySelector('#screens'),loading=document.querySelector('#loading');
 const bus=new EventBus(),meta=new Meta();
 const game=new Expedition({seed:267125,meta:meta.data,bus});
@@ -29,7 +30,8 @@ const metrics={frames:0,simMs:0,frameMs:0,maxSimMs:0,maxFrameMs:0};
 let mode='TITLE',ready=false,last=0,interactTarget=null;
 const touch=bindExpeditionTouch({
   canvas,stick:document.querySelector('#stick'),
-  active:()=>phone.matches&&mode==='PLAY'&&!portrait.matches&&!game.transit&&!game.deathScene,
+  canvasPoint:(x,y)=>renderer.canvasPoint(x,y),
+  active:()=>phone.matches&&mode==='PLAY'&&!game.transit&&!game.deathScene,
   tap:name=>controls[name].taps.add('touch'),
   onTapTarget(x,y){
     const target=renderer.touchTarget(game,x,y);
@@ -111,7 +113,7 @@ home.onTitleGesture=titleSong;
 async function enterPhoneFullscreen(){
   if(!phone.matches)return;
   try {
-    if(!document.fullscreenElement&&frame.requestFullscreen)await frame.requestFullscreen();
+    if(!document.fullscreenElement&&viewport.requestFullscreen)await viewport.requestFullscreen({navigationUI:'hide'});
     if(document.fullscreenElement)await screen.orientation?.lock?.('landscape');
   }catch{
     // Safari and embedded webviews can still fill the landscape viewport.
@@ -178,7 +180,7 @@ bus.on('expedition.portal',()=>{touch.clear();interactTarget=null;});
 bus.on('mission.complete',({title})=>{game.missionPopup={title,until:game.time+2};});
 frame.addEventListener('pointerdown',event=>{
   if(mode!=='PLAY'||game.boss||!game.hudTaskHotspot||event.target.closest('button'))return;
-  const t=game.hudTaskHotspot,box=canvas.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+  const t=game.hudTaskHotspot,{x,y}=renderer.canvasPoint(event.clientX,event.clientY);
   if(x<t.x-2||x>t.x+t.w+2||y<t.y-5||y>t.y+t.h+5)return;
   game.hudExpanded=!game.hudExpanded;event.preventDefault();event.stopPropagation();
 },true);
@@ -235,7 +237,7 @@ skillButton.addEventListener('click',e=>{
 });
 function animate(now){
   const begin=performance.now(),dt=last?Math.min(T.sim.maxDt,(now-last)/1000):0;last=now;
-  if(mode==='PLAY'&&!(phone.matches&&portrait.matches)){
+  if(mode==='PLAY'){
     const {x,y,dash}=touch.input;
     const consumeTap=game.accumulator+dt+T.sim.epsilon>=T.sim.step;
     game.step(dt,{x:Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))+x,

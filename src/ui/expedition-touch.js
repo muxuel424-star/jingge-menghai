@@ -4,7 +4,7 @@ const tapSlop = 18;
 const doubleTapSlop = 48;
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
-export function bindExpeditionTouch({ canvas, stick, active, tap, onTapTarget, unlockAudio }) {
+export function bindExpeditionTouch({ canvas, stick, canvasPoint, active, tap, onTapTarget, unlockAudio }) {
   const knob = stick.firstElementChild;
   const pointers = new Map();
   let joystick = null, pendingTap = null;
@@ -40,9 +40,8 @@ export function bindExpeditionTouch({ canvas, stick, active, tap, onTapTarget, u
 
   canvas.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'touch' || !active()) return;
-    const box = canvas.getBoundingClientRect();
-    const { clientX: x, clientY: y, pointerId: id } = event;
-    const right = x >= box.left + box.width / 2;
+    const { x, y, width, height } = canvasPoint(event.clientX, event.clientY);
+    const id = event.pointerId, right = x >= width / 2;
     const pointer = { x, y, right, moved: false, dashing: false, began: performance.now() };
     pointers.set(id, pointer);
     canvas.setPointerCapture(id);
@@ -56,8 +55,8 @@ export function bindExpeditionTouch({ canvas, stick, active, tap, onTapTarget, u
     } else if (joystick === null) {
       const radius = stick.offsetWidth / 2;
       joystick = id;
-      stick.style.left = clamp(x - box.left - radius, 0, box.width / 2 - 2 * radius) + 'px';
-      stick.style.top = clamp(y - box.top - radius, 0, box.height - 2 * radius) + 'px';
+      stick.style.left = clamp(x - radius, 0, width / 2 - 2 * radius) + 'px';
+      stick.style.top = clamp(y - radius, 0, height - 2 * radius) + 'px';
       stick.classList.add('active');
     }
   });
@@ -65,7 +64,8 @@ export function bindExpeditionTouch({ canvas, stick, active, tap, onTapTarget, u
   canvas.addEventListener('pointermove', event => {
     const pointer = pointers.get(event.pointerId);
     if (!pointer) return;
-    const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+    const { x, y } = canvasPoint(event.clientX, event.clientY);
+    const dx = x - pointer.x, dy = y - pointer.y;
     const distance = Math.hypot(dx, dy);
     if (distance > tapSlop) pointer.moved = true;
     if (event.pointerId !== joystick || (!pointer.moved && distance < 5)) return;
@@ -82,8 +82,9 @@ export function bindExpeditionTouch({ canvas, stick, active, tap, onTapTarget, u
     clearTimeout(pointer.timer);
     if (id === joystick) stopStick();
     if (pointer.dashing) input.dash = [...pointers.values()].some(other => other.dashing);
-    if (event.type !== 'pointerup' || pointer.moved || performance.now() - pointer.began >= holdDelay ||
-        Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > tapSlop) return;
+    if (event.type !== 'pointerup' || pointer.moved || performance.now() - pointer.began >= holdDelay) return;
+    const { x, y } = canvasPoint(event.clientX, event.clientY);
+    if (Math.hypot(x - pointer.x, y - pointer.y) > tapSlop) return;
     if (onTapTarget(event.clientX, event.clientY)) clearTap();
     else openWaterTap(pointer);
   }
