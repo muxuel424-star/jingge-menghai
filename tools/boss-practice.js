@@ -105,7 +105,7 @@ function render(c,fight,imgs){
   c.fillStyle='#0a1d29';c.fillRect(0,0,W,H);
   c.save();if(zoom)PracticeDuel.applyCamera(c,shot);cam.begin(c);
   PracticeDuel.drawRoomWater(c,sim,cam,sim.time,ink);
-  PracticeDuel.drawRoomArchitecture(c,sim,cam,sim.time,ink);
+  PracticeDuel.drawRoomArchitecture(c,sim,cam,sim.time,ink,reduced);
   PracticeDuel.drawEncounterFixtures(c,sim);
   PracticeDuel.oceanPortals(c,sim,cam,sim.time);
   PracticeDuel.drawDuel(c,sim,imgs.duelActors,alpha);

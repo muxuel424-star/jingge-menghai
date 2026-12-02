@@ -168,7 +168,7 @@ export class Renderer {
   }
   if(duel){
    drawRoomWater(c,g,cam,this.clock,this.chartRooms[g.region]);
-   drawRoomArchitecture(c,g,cam,this.clock,this.chartRooms[g.region]);
+   drawRoomArchitecture(c,g,cam,this.clock,this.chartRooms[g.region],reduced);
    drawEncounterFixtures(c,g);
    drawTravelWakes(c,g,cam);
   }

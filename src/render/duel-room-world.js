@@ -1,5 +1,44 @@
 import { ROOM_ART,cutBounds } from '../data/duel-rooms.js';
 import { roomDeviceReady,roomDeviceReach } from '../sim/systems/duel-room.js';
+import { floorAt } from '../sim/terrain.js';
+import { drawCourt, drawKiln } from './room-court-kiln.js';
+import { drawPrism, drawForge } from './room-prism-forge.js';
+import { drawBoneHall } from './room-bone-hall.js';
+
+const paintedRooms = [drawCourt, drawKiln, drawPrism, drawForge, drawBoneHall];
+const sedimentColors = ['#b4b892','#bfdce4','#c7c1d7','#9cadac','#b3c2bc'];
+const floorTrails = new WeakMap();
+
+// A low pass disturbs the bed at the point the swimmer passed. The grains
+// remain in world space when the swimmer turns, stops or leaves the frame.
+function stirSediment(c,game,cam){
+  const {scene,player:p,time}=game;
+  let trail=floorTrails.get(scene);
+  if(!trail){trail=[];floorTrails.set(scene,trail);}
+  while(trail.length&&time-trail[0].at>1.14)trail.shift();
+  const floor=floorAt(p.x,scene);
+  const speed=Math.abs(p.vx),gap=floor-p.y-p.r;
+  const last=trail.at(-1);
+  if(gap>=-1&&gap<32&&speed>130&&(!last||time-last.at>.16&&Math.abs(p.x-last.x)>20)){
+    trail.push({at:time,x:p.x,y:floor-2,dir:Math.sign(p.vx),lift:(1-Math.max(0,gap)/32)*Math.min(1,speed/330)});
+  }
+  c.save();
+  c.fillStyle=sedimentColors[scene.roomIndex];
+  for(const patch of trail){
+    if(!cam.visible(patch.x,patch.y,80))continue;
+    const age=(time-patch.at)/1.14;
+    for(let i=0;i<7;i++){
+      const phase=patch.x*.051+i*2.4;
+      const u=age-i*.018;
+      if(u<=0||u>=1)continue;
+      const x=patch.x+Math.sin(phase)*12-patch.dir*u*(14+i*4);
+      const y=patch.y-Math.sin(Math.PI*u*.83)*(8+26*patch.lift+i*1.7);
+      c.globalAlpha=Math.sin(Math.PI*u)*(.20+.43*patch.lift);
+      c.beginPath();c.ellipse(x,y,1.7+i%3*.7,.8+i%2*.45,Math.sin(phase+u*4),0,2*Math.PI);c.fill();
+    }
+  }
+  c.restore();
+}
 
 const tau=2*Math.PI;
 const style=[
@@ -144,7 +183,15 @@ function showDevice(c,s,device,g,time,image){
   }
   c.restore();
 }
-export function drawRoomArchitecture(c,g,cam,time,image){
+export function drawRoomArchitecture(c,g,cam,time,image,reduced=false){
+  const scene=g.scene;
+  if(image){
+    c.save();
+    c.scale(scene.width/960,scene.height/540);
+    paintedRooms[scene.roomIndex](c,reduced?0:time,image);
+    c.restore();
+    if(!reduced)stirSediment(c,g,cam);
+  }
   for(const device of g.scene.roomDevices){
     if(cam.visible(device.x,device.y,155))showDevice(c,g.scene,device,g,time,image);
   }
