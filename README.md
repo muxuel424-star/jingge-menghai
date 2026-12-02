@@ -10,7 +10,9 @@
 
 手机左侧拖动游动，右侧按住冲刺或咬击，点「歌」「技」「互动」施放鲸歌、形态技能或使用设施。横屏能看清更多细节。
 
-修改源码后运行 `npm run build:whale` 生成离线包。发布自由探索版时运行 `npm run build:whale:pages`，将生成的 `docs/explore/index.html` 随源码提交到 `main`。仓库使用 GitHub Pages 从 `main` 的 `docs/` 发布。
+修改源码后运行 `npm run build:whale` 生成离线包。发布自由探索版时运行 `npm run build:whale:pages`，将整个 `docs/explore/` 随源码提交到 `main`。GitHub Pages 从该分支的 `docs/` 发布。
+
+在线版会检测浏览器的图像解码能力。支持 AVIF 的浏览器直接使用内嵌画面，其余浏览器按需读取 `textures/` 中的 WebP。更换美术资源后，首次生成对应的 WebP 需要 Python 和支持 AVIF 的 Pillow。
 
 [五海探索近景](artifacts/五海与首领房设计图册/五海探索近景.jpg) · [五海探索短片](artifacts/五海与首领房设计图册/五海探索细节.mp4) · [五片海域与首领房图册](artifacts/五海与首领房设计图册/打开图册.html) · [首领房场景动态短片](artifacts/首领房完整原画/五房场景动态.mp4) · [五座首领房全景与实战对照](artifacts/首领房完整原画/五房全景与实战.jpg) · [首领房四角实机](artifacts/首领房完整原画/五房四角实机.jpg)
 

@@ -1,21 +1,23 @@
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
-import { whaleTextures } from './tools/whale-textures.mjs';
+import { whaleTextures, startWithTextureProbe, writeWebpFallbacks } from './tools/whale-textures.mjs';
 
 const whale = process.argv.includes('--whale');
 const entry = whale ? 'src/expedition-main.js' : 'src/ocean/main.js';
 const style = whale ? 'src/ui/explore.css' : 'src/ocean/ui/style.css';
-const result = await esbuild.build({
-  plugins:whale?[whaleTextures]:[],
+const bundle = fallbacks => esbuild.build({
+  plugins: whale ? [whaleTextures(fallbacks)] : [],
   entryPoints: [entry], bundle: true, format: 'iife', minify: true,
   write: false, metafile: whale, target: 'es2022', legalComments: 'none', loader: { '.avif': 'dataurl', '.webp': 'dataurl', '.mp4': 'dataurl', '.mp3': 'dataurl' },
 });
-const js = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const result = await bundle();
 const readText = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const css = readText(style);
-const html = readText(whale ? 'whale.html' : 'index.html')
-  .replace('<link rel="stylesheet" href="./' + style + '">', () => '<style>\n' + css + '\n</style>')
-  .replace('<script type="module" src="./' + entry + '"></script>', () => '<script>' + js + '</script>');
+const template = readText(whale ? 'whale.html' : 'index.html')
+  .replace('<link rel="stylesheet" href="./' + style + '">', () => '<style>\n' + css + '\n</style>');
+const renderHtml = js => template.replace('<script type="module" src="./' + entry + '"></script>',
+  () => '<script>' + js.replace(/<\/script/gi, '<\\/script') + '</script>');
+const html = renderHtml(result.outputFiles[0].text);
 const MiB = 1024 ** 2;
 const budget = (whale ? 11 : 6) * MiB;
 const size = Buffer.byteLength(html);
@@ -37,7 +39,17 @@ console.log(names.map(name => 'dist/' + name).join(' + '), (size / MiB).toFixed(
 if (process.argv.includes('--pages')) {
   const directory = whale ? 'docs/explore' : 'docs';
   fs.mkdirSync(directory, { recursive: true });
-  fs.writeFileSync(directory + '/index.html', html);
+  let publishedHtml = html;
+  if (whale) {
+    const fallbacks = new Map();
+    const pages = await bundle(fallbacks);
+    publishedHtml = renderHtml(startWithTextureProbe(pages.outputFiles[0].text));
+    const publishedSize = Buffer.byteLength(publishedHtml);
+    if (publishedSize > budget) throw new Error('The Pages entry exceeds the bundle limit.');
+    writeWebpFallbacks(directory, fallbacks);
+    console.log(`Pages entry: ${publishedSize} bytes, ${budget - publishedSize} bytes of headroom.`);
+  }
+  fs.writeFileSync(directory + '/index.html', publishedHtml);
   fs.writeFileSync('docs/.nojekyll', '');
   console.log(directory + '/index.html');
 }
