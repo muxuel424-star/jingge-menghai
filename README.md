@@ -6,7 +6,11 @@
 
 ## 鲸歌梦海 · 自由探索
 
-双击根目录的 **启动鲸歌梦海.bat**，或用浏览器直接打开 [自由探索版](dist/鲸歌梦海-自由探索.html)。修改源码后运行 `npm run build:whale` 重新打包。
+手机和电脑都可[在线游玩自由探索版](https://muxuel424-star.github.io/jingge-menghai/explore/)。也可以双击根目录的 **启动鲸歌梦海.bat**，或用浏览器打开[本地离线版](dist/鲸歌梦海-自由探索.html)。
+
+手机左侧拖动游动，右侧按住冲刺或咬击，点「歌」「技」「互动」施放鲸歌、形态技能或使用设施。横屏能看清更多细节。
+
+修改源码后运行 `npm run build:whale` 生成离线包。发布自由探索版时运行 `npm run build:whale:pages`，将生成的 `docs/explore/index.html` 随源码提交到 `main`。仓库使用 GitHub Pages 从 `main` 的 `docs/` 发布。
 
 [五海探索近景](artifacts/五海与首领房设计图册/五海探索近景.jpg) · [五海探索短片](artifacts/五海与首领房设计图册/五海探索细节.mp4) · [五片海域与首领房图册](artifacts/五海与首领房设计图册/打开图册.html) · [首领房场景动态短片](artifacts/首领房完整原画/五房场景动态.mp4) · [五座首领房全景与实战对照](artifacts/首领房完整原画/五房全景与实战.jpg) · [首领房四角实机](artifacts/首领房完整原画/五房四角实机.jpg)
 

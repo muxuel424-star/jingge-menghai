@@ -16,7 +16,7 @@ button:disabled{opacity:.46;cursor:default}
 .panel h1,.panel h2{margin:0 0 .5rem;font-size:clamp(18px,3vw,28px)}
 .panel h2{font-size:1rem}.panel p{margin:.42rem 0;color:#a6cdd2;font-size:.86rem;line-height:1.45}
 .actions{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
-.result-veil{position:absolute;inset:0;display:grid;place-items:center;background:#031623c9;animation:result-veil .85s ease-out both;pointer-events:auto}
+.result-veil{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;background:#031623c9;animation:result-veil .85s ease-out both;pointer-events:auto}
 .result-panel{width:min(412px,88%);padding:clamp(14px,3vw,28px);text-align:center;background:#0b2a3cee;border:1px solid #62c8d4;border-radius:18px;box-shadow:0 24px 65px #020d19b0;animation:result-panel .46s .45s ease-out both}
 .result-panel h2{font-size:clamp(20px,4vw,33px);margin:0 0 16px}
 .result-panel dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 15px}
@@ -219,15 +219,45 @@ button:disabled{opacity:.46;cursor:default}
 .begin-button{border-color:#e9d59c;background:linear-gradient(145deg,#fbe4a2,#bf914a 95%);color:#193e37;font-size:clamp(18px,2.05cqw,37px)}.begin-button::after{animation:none}.home-start p{font-size:clamp(12px,.86cqw,16px);margin:.28em 0}.home-keyboard-hint,.home-touch-hint{opacity:.82}.home-idle[hidden]{display:none}
 .title-arrival{position:absolute;z-index:5;inset:0;background:#123d48;pointer-events:auto;animation:title-tide 4s both;display:grid;place-items:center}.title-arrival video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;opacity:.7}.title-arrival b{z-index:1;font:900 clamp(42px,8cqw,120px) KaiTi,serif;color:#fff0c5;text-shadow:0 3px 12px #10312b;letter-spacing:.15em}.title-arrival button{pointer-events:auto;position:absolute;right:3%;bottom:4%;border-color:#ddcd91;color:#fff2c8;background:#173c32}.title-arrival b{animation:title-logo 3.4s both}@keyframes title-tide{0%{opacity:0}15%,66%{opacity:1}100%{opacity:0}}@keyframes title-logo{0%,15%{opacity:0;transform:translateY(10px)}50%,100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.title-arrival,.hero-drift,.home-screen *{animation-duration:.001ms!important;animation-iteration-count:1!important}}
-@media(pointer:coarse){#frame[data-play=true] #touch{display:block}#touch{touch-action:none}.stick-field{position:absolute;inset:0 47% 0 0;pointer-events:auto;touch-action:none}#stick{pointer-events:none;left:15%;bottom:10%;opacity:.33}#stick.active{opacity:1}.touch-actions{display:grid;grid-template-columns:repeat(2,46px);right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));gap:5px;align-items:center}.touch-actions button{height:44px;width:44px}.touch-actions [data-hold=interact]{position:absolute;right:106px;bottom:6px;width:40px;height:40px;font-size:12px}.touch-actions [data-hold=bite]{transform:translateY(-5px)}}
-.rotate-tip{display:none}@media(pointer:coarse) and (orientation:portrait){.rotate-tip{display:block;position:absolute;bottom:calc(50% + 29vw);left:0;right:0;text-align:center;font-size:12px;color:#c8e1d9;pointer-events:none}body:has(#frame[data-home=true]) .rotate-tip{display:none}}
+@media (pointer: coarse) {
+  #frame[data-play=true] #touch { display: block; }
+  .stick-field { position: absolute; inset: 0 47% 0 0; pointer-events: auto; touch-action: none; }
+  #stick { pointer-events: none; left: 15%; bottom: 10%; opacity: .33; }
+  #stick.active { opacity: 1; }
+  .touch-actions {
+    display: grid;
+    grid-template-areas: ". dash bite" "interact sing skill";
+    grid-template-columns: repeat(3, 44px);
+    gap: 6px;
+    right: max(8px, env(safe-area-inset-right));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  .touch-actions button { width: 44px; height: 44px; pointer-events: auto; }
+  .touch-actions [data-hold=dash] { grid-area: dash; }
+  .touch-actions [data-hold=bite] { grid-area: bite; }
+  .touch-actions [data-hold=sing] { grid-area: sing; }
+  .touch-actions [data-hold=skill] { grid-area: skill; }
+  .touch-actions [data-hold=interact] { grid-area: interact; font-size: 12px; }
+  .pause-button {
+    min-width: 44px; min-height: 44px;
+    top: max(4px, env(safe-area-inset-top)); right: max(4px, env(safe-area-inset-right));
+  }
+}
+.rotate-tip{display:none}
 
 .log-heading{font:700 14px KaiTi,serif;color:#dcce9d;letter-spacing:.16em}.log-route{display:flex;gap:3px;justify-content:center;margin:10px 0}.log-route span{padding:3px 5px;border-bottom:2px solid #65827b;font-size:12px;color:#98ada5}.log-route .visited{color:#ffe4a2;border-color:#edce86}.loss-line{font-size:14px;color:#ffb8a8}.log-size{display:flex;justify-content:center;align-items:center;gap:12px;font-size:13px;margin:8px 0}.log-size i{display:inline-block;position:relative;width:26px;height:15px;border-radius:60% 70% 55% 55%;background:#88d2c7}.log-size i::after{content:"";position:absolute;left:-6px;top:3px;border-left:8px solid #88d2c7;border-top:5px solid transparent;border-bottom:5px solid transparent}
-@media(pointer:coarse) and (orientation:portrait){#frame[data-play=true]{width:100vw;height:100dvh;aspect-ratio:auto;background:linear-gradient(#102830,#0e3e43 42%,#102b30)}#frame[data-play=true] #game{position:absolute;top:45%;transform:translateY(-50%);height:auto;width:100%;aspect-ratio:16/9}#frame[data-play=true] .touch-actions{bottom:max(6dvh,env(safe-area-inset-bottom));right:5vw;gap:9px}.rotate-tip{z-index:4;bottom:23dvh}#frame[data-play=true] .pause-button{top:calc(45% - 28vw + 4px)}}
+@media (pointer: coarse) and (orientation: portrait) {
+  #frame[data-home=false] { width: 100vw; height: 100dvh; aspect-ratio: auto; background: linear-gradient(#102830,#0e3e43 42%,#102b30); }
+  #frame[data-home=false] #game { top: 45%; transform: translateY(-50%); height: auto; width: 100%; aspect-ratio: 16/9; }
+  .touch-actions { bottom: max(6dvh, env(safe-area-inset-bottom)); right: max(5vw, env(safe-area-inset-right)); }
+  #frame[data-play=true] + .rotate-tip { display: block; position: absolute; z-index: 4; bottom: 23dvh; left: 0; right: 0; text-align: center; font-size: 12px; color: #c8e1d9; pointer-events: none; }
+  #frame[data-play=true] .pause-button { top: calc(45% - 28vw + 4px); }
+}
 
 .title-arrival b img{display:block;width:min(55vw,680px);height:auto;filter:drop-shadow(0 5px 12px #163235)}
 
-.log-map{display:block;width:100%;height:38px;margin:2px 0 -4px}.log-route{margin:0 0 8px}.log-route span{flex:1}.result-panel{max-height:96dvh;overflow:auto}
+.log-map{display:block;width:100%;height:38px;margin:2px 0 -4px}.log-route{margin:0 0 8px}.log-route span{flex:1}.result-panel{min-height:0;max-height:calc(100% - 16px);overflow:auto;overscroll-behavior:contain}
 
 .sea-mark{position:relative}.sea-mark[data-unknown=true] img{filter:grayscale(.75) brightness(.53);opacity:.82}.sea-mark[data-unknown=true]::after{content:"?";position:absolute;left:calc(.36em + clamp(26px,3.1cqw,54px)/2);top:50%;transform:translate(-50%,-50%);font:700 16px Georgia,serif;color:#fff1cc;text-shadow:0 1px 4px #163632}.voyage-card{transform-origin:left center}
 
@@ -359,4 +389,20 @@ button:disabled{opacity:.46;cursor:default}
   .home-sound { width: 29px; }
   .ability-row { grid-template-columns: minmax(0, 1fr) max-content auto; }
   .ability-glyph { display: none; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  .home-layout {
+    grid-template-areas: "header start" "hero abilities" "voyage voyage" "forms forms";
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+    gap: 10px 16px;
+    padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+             max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  .home-header h1 { font-size: clamp(22px, 4cqw, 36px); }
+  .home-start { width: min(100%, 350px); justify-self: end; align-self: center; }
+  .home-start .begin-button { margin-bottom: 0; min-height: 44px; font-size: 19px; }
+  .home-start :is(.home-keyboard-hint, .home-touch-hint) { display: none; }
 }

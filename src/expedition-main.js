@@ -17,15 +17,35 @@ const game=new Expedition({seed:267125,meta:meta.data,bus});
 const renderer=new Renderer(canvas,bus,meta.settings),audio=new AudioEngine({bus,samples:expeditionSamples});
 const home=new ExpeditionHome(root,renderer);
 const keys=new Set();
-const held={x:0,y:0,dash:false,bite:false,sing:false,skill:false,interact:false};
+const held={x:0,y:0};
+const controls=Object.fromEntries(['dash','bite','sing','skill','interact'].map(name=>[name,{pointers:new Set(),taps:new Set()}]));
+const controlList=Object.values(controls);
+const tapKeys={j:'bite',f:'sing',' ':'sing',r:'skill',e:'interact'};
 const stick=document.querySelector('#stick'),knob=stick.querySelector('span');
 const metrics={frames:0,simMs:0,frameMs:0,maxSimMs:0,maxFrameMs:0};
-let mode='TITLE',ready=false,last=0,stickId=null,songTap=false,formTap=false,biteTap=false;
+let mode='TITLE',ready=false,last=0,stickId=null;
+
+function pressPointer(name,id){
+  controls[name].pointers.add(id);
+  if(name!=='dash')controls[name].taps.add(id);
+}
+function releasePointer(name,id,cancelled){
+  // A normal pointerup keeps a fast tap until the next simulation tick.
+  // Its following lostpointercapture must leave that tap intact.
+  if(controls[name].pointers.delete(id)&&cancelled)controls[name].taps.delete(id);
+}
+function controlActive(name){
+  const control=controls[name];
+  return control.pointers.size>0||control.taps.size>0;
+}
 
 function clearInput(){
-  keys.clear();Object.assign(held,{x:0,y:0,dash:false,bite:false,sing:false,skill:false,interact:false});
-  songTap=formTap=biteTap=false;game.hudExpanded=false;
+  keys.clear();held.x=held.y=0;
+  for(const control of controlList){control.pointers.clear();control.taps.clear();}
+  game.hudExpanded=false;
   stickId=null;stick.classList.remove('active');stick.style.left=stick.style.top='';knob.style.transform='';game.cancelHeld();
+  // The input layer has already released every control, even between simulation ticks.
+  game.blockHeld=game.interactHeld=game.songKeyHeld=game.formKeyHeld=false;
 }
 function show(next){
   if(next!=='TITLE')home.unmount();
@@ -146,10 +166,9 @@ document.addEventListener('keydown',e=>{
   if(k==='m'&&!e.repeat){action('mute');return;}
   if(mode!=='PLAY')return;
   if(k==='tab'){e.preventDefault();if(!e.repeat)game.hudExpanded=!game.hudExpanded;return;}
-  if(k==='j'&&!e.repeat)biteTap=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
-  if(!e.repeat&&(k==='f'||k===' '))songTap=true;
-  if(!e.repeat&&k==='r')formTap=true;
+  if(e.repeat&&!keys.has(k))return;
+  if(!e.repeat&&Object.hasOwn(tapKeys,k))controls[tapKeys[k]].taps.add(k);
   keys.add(k);unlockAudio();
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -159,21 +178,25 @@ window.addEventListener('resize',()=>renderer.resize());
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{
   if(mode!=='PLAY'||e.pointerType==='touch'||e.button>2)return;
-  if(e.button===0){held.bite=true;biteTap=true;}else if(e.button===2){held.sing=true;songTap=true;}else return;
+  if(e.button!==0&&e.button!==2)return;
+  pressPointer(e.button===0?'bite':'sing',e.pointerId);
   canvas.setPointerCapture(e.pointerId);unlockAudio();e.preventDefault();
 });
-canvas.addEventListener('pointerup',e=>{if(e.button===0)held.bite=false;if(e.button===2)held.sing=false;});
-for(const event of ['pointercancel','lostpointercapture'])
-  canvas.addEventListener(event,()=>{held.bite=held.sing=false;});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  canvas.addEventListener(event,e=>{
+    releasePointer('bite',e.pointerId,event!=='pointerup');
+    releasePointer('sing',e.pointerId,event!=='pointerup');
+  });
+}
 for(const b of document.querySelectorAll('[data-hold]')){
+  const name=b.dataset.hold;
   b.addEventListener('pointerdown',e=>{
-    e.preventDefault();b.setPointerCapture(e.pointerId);held[b.dataset.hold]=true;
-    if(b.dataset.hold==='sing')songTap=true;
-    if(b.dataset.hold==='bite')biteTap=true;
-    if(b.dataset.hold==='skill')formTap=true;
+    if(mode!=='PLAY')return;
+    e.preventDefault();b.setPointerCapture(e.pointerId);pressPointer(name,e.pointerId);
     unlockAudio();
   });
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>{held[b.dataset.hold]=false;});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])
+    b.addEventListener(event,e=>releasePointer(name,e.pointerId,event!=='pointerup'));
 }
 function moveStick(e){
   const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
@@ -198,9 +221,9 @@ function animate(now){
     const consumeTap=game.accumulator+dt+T.sim.epsilon>=T.sim.step;
     game.step(dt,{x:Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))+held.x,
       y:Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))+held.y,
-      dash:keys.has('shift')||held.dash,bite:biteTap||keys.has('j')||held.bite,sing:songTap||keys.has('f')||keys.has(' ' )||held.sing,
-      skill:formTap||keys.has('r')||held.skill,interact:keys.has('e')||held.interact});
-    if(consumeTap)songTap=formTap=biteTap=false;
+      dash:keys.has('shift')||controlActive('dash'),bite:keys.has('j')||controlActive('bite'),sing:keys.has('f')||keys.has(' ')||controlActive('sing'),
+      skill:keys.has('r')||controlActive('skill'),interact:keys.has('e')||controlActive('interact')});
+    if(consumeTap)for(const control of controlList)control.taps.clear();
     metrics.simMs=performance.now()-begin;metrics.maxSimMs=Math.max(metrics.maxSimMs,metrics.simMs);
   }
   if(mode!=='TITLE'){

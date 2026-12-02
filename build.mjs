@@ -34,8 +34,11 @@ fs.mkdirSync('dist', { recursive: true });
 const names = whale ? ['鲸歌梦海-自由探索.html'] : ['深海猎场.html', 'play.html'];
 for (const name of names) fs.writeFileSync('dist/' + name, html);
 console.log(names.map(name => 'dist/' + name).join(' + '), (size / MiB).toFixed(2), 'MiB');
-if (process.argv.includes('--pages') && !whale) {
-  fs.mkdirSync('docs', { recursive: true }); fs.writeFileSync('docs/index.html', html); fs.writeFileSync('docs/.nojekyll', '');
-  console.log('docs/index.html');
+if (process.argv.includes('--pages')) {
+  const directory = whale ? 'docs/explore' : 'docs';
+  fs.mkdirSync(directory, { recursive: true });
+  fs.writeFileSync(directory + '/index.html', html);
+  fs.writeFileSync('docs/.nojekyll', '');
+  console.log(directory + '/index.html');
 }
 if (process.argv.includes('--serve')) await import('./tools/serve.cjs');

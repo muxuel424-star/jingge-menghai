@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "build:whale": "node build.mjs --whale",
+    "build:whale:pages": "node build.mjs --whale --pages",
     "test:habitat": "node --test test/habitat.test.js",
     "dev": "node --watch-path=src/ocean --watch-path=index.html --watch-path=build.mjs build.mjs --serve 8124",
     "test": "node --test test/ocean.test.js",
