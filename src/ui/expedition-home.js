@@ -90,7 +90,7 @@ export class ExpeditionHome {
       <section class="home-forms" aria-labelledby="forms-title"><div class="forms-top"><h2 id="forms-title">形态</h2><div class="form-list">${forms}</div><button class="showroom-open" type="button" data-action="show-forms">形态展示</button></div><p class="form-trait"></p></section>
       <div class="home-start"><button class="begin-button" type="button" data-action="begin">继续航程 · ${voyage[progress.checkpoint].name}<span aria-hidden="true">▶</span></button>
         <p class="voyage-last">${progress.checkpoint?'上一站 '+voyage[progress.checkpoint-1].name+' ✓':'启航地 · '+voyage[0].name}　·　最深 ${progress.bestDepth??0} m</p><p class="home-keyboard-hint">WASD 游动 · Shift 冲刺 · J 咬击 · F 鲸歌 · R 技能 · E 互动</p>
-        <p class="home-touch-hint">摇杆游动 · 右侧按键冲刺、咬击、鲸歌、技能和互动</p>
+        <p class="home-touch-hint">左边拖动游泳 · 右边按住冲刺、轻点咬击<br>双击放鲸歌 · 点设施互动 · 右侧「技」释放形态技能</p>
       </div>
       </div>
       <div class="home-effects" aria-hidden="true"></div><div class="home-status" role="status"></div>

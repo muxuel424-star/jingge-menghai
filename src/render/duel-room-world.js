@@ -179,7 +179,7 @@ function showDevice(c,s,device,g,time,image){
   if(near&&ready){
     c.globalAlpha=1;c.fillStyle='#112b37';c.strokeStyle=col.flare;c.lineWidth=1.6;
     c.beginPath();c.roundRect(-12,-55,24,20,5);c.fill();c.stroke();
-    c.fillStyle='#fff2d2';c.textAlign='center';c.font='bold 13px sans-serif';c.fillText('E',0,-40);
+    c.fillStyle='#fff2d2';c.textAlign='center';c.font='bold 13px sans-serif';c.fillText(c.canvas.hudViewport?.touch?'点':'E',0,-40);
   }
   c.restore();
 }

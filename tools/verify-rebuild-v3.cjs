@@ -8,8 +8,8 @@ const args=Object.fromEntries(process.argv.slice(2).map(v=>v.replace(/^--/,'').s
 const entry=path.resolve(root,args.entry||'dist/大肥鱼的饥饿进化.html');
 const out=path.resolve(root,args.out||'artifacts/v3验收/设备实测');
 const profiles=[
-  {w:1024,h:640,dpr:1},{w:1280,h:720,dpr:1},{w:1920,h:1080,dpr:1},{w:390,h:844,dpr:2,mobile:true},
-  {w:375,h:667,dpr:2,mobile:true,se:true}
+  {w:1024,h:640,dpr:1},{w:1280,h:720,dpr:1},{w:1920,h:1080,dpr:1},{w:844,h:390,dpr:2,mobile:true},
+  {w:667,h:375,dpr:2,mobile:true,se:true}
 ];
 function summary(deltas){
   const sorted=deltas.toSorted((a,b)=>a-b),ms=deltas.reduce((a,b)=>a+b,0);
@@ -51,7 +51,7 @@ async function bounds(page,selector){
 async function writeReport(report){
   await fs.writeFile(path.join(out,'性能与布局.json'),JSON.stringify(report,null,2));
   const rows=report.devices.map(d=>{
-    const label=d.css[0]<500?'Chrome 触屏模拟':'桌面 Chrome',shots=['首页','游动','首领'].map(k=>'['+k+']('+d.device+'-'+k+'.jpg)').join(' / ');
+    const label=d.css[1]<500?'Chrome 触屏模拟':'桌面 Chrome',shots=['首页','游动','首领'].map(k=>'['+k+']('+d.device+'-'+k+'.jpg)').join(' / ');
     return '| '+[d.device+' · '+label,d.readyMs,d.title.fps,d.swim.fps,d.battle.fps,d.battle.transition.fps,shots].join(' | ')+' |';
   });
   const misses=report.devices.filter(d=>d.readyMs>2500||d.battle.fps<55||d.battle.transition.fps<45);
@@ -87,8 +87,8 @@ async function run(browser,profile){
     if(mobile){
       const cdp=await context.newCDPSession(page);
       sendTouch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
-      const field=await page.locator('.stick-field').boundingBox();
-      const x=Math.round(field.x+field.width*.4),y=Math.round(field.y+field.height*.65);
+      const field=await page.locator('#game').boundingBox();
+      const x=Math.round(field.x+field.width*.2),y=Math.round(field.y+field.height*.65);
       await sendTouch('touchStart',[{x,y}]);await sendTouch('touchMove',[{x:x+38,y}]);
       if(!await page.locator('#stick').evaluate(s=>s.classList.contains('active')))throw Error('浮动摇杆没有激活');
     }else await page.keyboard.down('d');
@@ -98,12 +98,15 @@ async function run(browser,profile){
     const swimDistance=Math.round(await page.evaluate(()=>window.__jg2d.game.player.x)-x0);
     if(swimDistance<10)throw Error('正常输入未让角色向右游动');
     await shot('游动');
-    const controls=await bounds(page,'#touch [data-hold],.pause-button');
-    await page.evaluate(()=>{const g=window.__jg2d.game;g.place(g.scene.gate);});
+    const controls=await bounds(page,'.touch-skill,.pause-button');
+    await page.evaluate(()=>{const {game,renderer}=window.__jg2d;game.place(game.scene.gate);renderer.camera.ready=false;});
     if(mobile){
-      const key=await page.locator('[data-hold=interact]').boundingBox();
-      await sendTouch('touchStart',[{x:key.x+key.width/2,y:key.y+key.height/2}]);
-      await page.waitForTimeout(125);await sendTouch('touchEnd',[]);
+      const gate=await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        const {game,renderer}=window.__jg2d,canvas=renderer.canvas,box=canvas.getBoundingClientRect();
+        const point=renderer.touchWorld.matrix.transformPoint(game.scene.gate);
+        resolve({x:box.left+point.x/canvas.width*box.width,y:box.top+point.y/canvas.height*box.height});
+      }))));
+      await page.touchscreen.tap(gate.x,gate.y);
     }else{await page.keyboard.down('e');await page.waitForTimeout(125);await page.keyboard.up('e');}
     await page.waitForFunction(()=>window.__jg2d.game.state==='BOSS'&&window.__jg2d.game.boss.timer>3.3&&!window.__jg2d.game.transit,null,{timeout:20000});
     const normal=await sample(page,4),cut=await sample(page,1.6,true);
@@ -111,7 +114,7 @@ async function run(browser,profile){
     if(battle.phase!==2)throw Error('Normal boss damage did not trigger phase 2 on '+key);
     await shot('首领');
     const overflow=await page.evaluate(()=>({w:innerWidth,h:innerHeight,scroll:document.documentElement.scrollWidth}));
-    return {device:key,css:[w,h],dpr,readyMs,title,swim,control:mobile?'触屏摇杆和交互键':'键盘移动和交互键',swimDistance,battle,home,controls,overflow,errors};
+    return {device:key,css:[w,h],dpr,readyMs,title,swim,control:mobile?'触屏摇杆和点按设施':'键盘移动和交互键',swimDistance,battle,home,controls,overflow,errors};
   }finally{await context.close();}
 }
 (async()=>{

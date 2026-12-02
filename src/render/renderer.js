@@ -41,6 +41,7 @@ import { drawFormHero, loadFormArt } from './forms.js';
 import { drawFormMagic, drawFormUnderlay, loadFormEffects } from './form-magic.js';
 import { loadSurfaceArt, drawSurfaceLife } from './surface-life.js';
 import { loadFacilityArt, drawSeaFacilities } from './sea-facilities.js';
+import { SEA_FACILITIES } from '../data/sea-facilities.js';
 import { drawFixtureMounts } from './fixture-mounts.js';
 import { drawChartCurrents } from './chart-currents.js';
 import { drawSeaVistas } from './sea-vistas.js';
@@ -110,12 +111,48 @@ export class Renderer {
   this.surfaceArt=surfaceArt;this.facilityArt=facilityArt;this.formArt=formArt;this.formEffects=formEffects;
  }
  resize(){
-  const box=this.canvas.getBoundingClientRect(),cssScale=box.width/VIEW.w,pixelRatio=globalThis.devicePixelRatio||1;
-  this.canvas.hudViewport={w:box.width,h:box.height,touch:globalThis.matchMedia?.('(pointer:coarse)').matches??false};
+  const box=this.canvas.getBoundingClientRect(),touch=globalThis.matchMedia?.('(pointer:coarse)').matches??false;
+  const pixelRatio=globalThis.devicePixelRatio||1;
+  if(this.adaptiveLandscape)VIEW.w=touch&&box.height>0&&matchMedia('(orientation: landscape)').matches
+    ?Math.round(VIEW.h*box.width/box.height):960;
+  const cssScale=box.width/VIEW.w;
+  this.canvas.hudViewport={w:box.width,h:box.height,touch};
   const dpr=Math.min(this.hdDuel?3:VIEW.dpr,Math.max(1,cssScale*pixelRatio));
   const width=Math.round(VIEW.w*dpr),height=Math.round(VIEW.h*dpr);
-  if(this.canvas.width!==width||this.canvas.height!==height){this.canvas.width=width;this.canvas.height=height;}
+  if(this.canvas.width!==width||this.canvas.height!==height){
+   this.canvas.width=width;this.canvas.height=height;this.touchWorld=null;
+  }
   this.dpr=dpr;
+ }
+ touchTarget(game,clientX,clientY){
+  const world=this.touchWorld;
+  if(!world||world.scene!==game.scene||game.diveTimer>0||game.transit||game.deathScene||
+     game.boss?.defeatTimer>0||game.boss?.duel?.score?.phaseLeft>.8)return null;
+  const box=this.canvas.getBoundingClientRect();
+  const px=(clientX-box.left)*this.canvas.width/box.width,py=(clientY-box.top)*this.canvas.height/box.height;
+  const point=world.matrix.inverse().transformPoint({x:px,y:py});
+  const slop=14*VIEW.w/box.width/this.camera.scale;
+  let best=1,selected=null;
+  const test=(kind,item,width,height,y=item.y)=>{
+   const distance=Math.hypot((point.x-item.x)/(width+slop),(point.y-y)/(height+slop));
+   if(distance<best){best=distance;selected={kind,item};}
+  };
+  for(const portal of game.activePortals)test('portal',portal,game.boss?30:135,game.boss?49:135);
+  if(game.boss){
+   for(const device of game.scene.roomDevices??[])test('roomDevice',device,36,43,device.y-10);
+  }else if(game.scene.openWater&&point.y>=game.scene.waterline){
+   for(const facility of game.facilities){
+    if(facility.claimed)continue;
+    const art=this.facilityArt[facility.kind],width=SEA_FACILITIES[facility.kind].width;
+    test('facility',facility,width/2,width*art.h/art.w/2);
+   }
+   for(const device of game.biome.devices)test('biomeDevice',device,45,68,device.y-46);
+   for(const [i,route] of game.biome.passages.entries()){
+    if(!game.biome.stored.opened[i])continue;
+    for(const entry of [route.from,route.to])test('passage',entry,76,53);
+   }
+  }
+  return selected;
  }
  step(g,dt){
   const visualDt=dt*(g.deathScene?.rate??1);
@@ -147,7 +184,7 @@ export class Renderer {
    const frozen=this.frozenDuel;
    if(frozen?.score===duel.score&&frozen.at===duel.score.phaseAt&&frozen.width===this.canvas.width&&frozen.hud===hud)return;
    this.frozenDuel={score:duel.score,at:duel.score.phaseAt,width:this.canvas.width,hud};
-   drawPhaseScene(c,duel,this.duelActors,this.preparedRoom,this.duelMovie('phase2',duel.id,duel.score),reduced,hud,cam);
+   drawPhaseScene(c,duel,this.duelActors,this.preparedRoom,this.duelMovie('phase2',duel.id,duel.score),reduced,hud,cam,VIEW.w);
    if(hud)expeditionHUD(c,g,cam,null);this.metrics.drawMs=performance.now()-start;return;
   }
   this.frozenDuel=null;
@@ -163,6 +200,8 @@ export class Renderer {
    c.save();applyCamera(c,shot);
   }
   cam.begin(c);
+  if(this.adaptiveLandscape&&this.canvas.hudViewport.touch&&mode==='PLAY')
+   this.touchWorld={scene:g.scene,matrix:c.getTransform()};
   if(g.scene.openWater){
    const line=g.scene.waterline;
    c.save();c.beginPath();c.rect(0,line,g.scene.width,g.scene.height-line);c.clip();
@@ -246,10 +285,10 @@ export class Renderer {
   this.cinema.counter(c,g,this.hero);
   if(g.exploration)drawFormMagic(c,p,x,y,this.clock,this.formEffects,this.reduceMotion.matches);
   this.fx.world(c);cam.end(c);
-  if(shot){c.restore();sceneWash(c,duel,shot,loss,{x:cam.screenX(p.x),y:cam.screenY(p.y)});}
+  if(shot){c.restore();sceneWash(c,duel,shot,loss,{x:cam.screenX(p.x),y:cam.screenY(p.y)},VIEW.w);}
   if(duel?.score?.phaseLeft>0&&!g.boss.down&&!loss){
    const phaseMovie=this.duelMovie('phase2',duel.id,duel.score);
-   drawPhaseScene(c,duel,this.duelActors,this.chartRooms[g.region],phaseMovie,reduced,hud,cam);
+   drawPhaseScene(c,duel,this.duelActors,this.chartRooms[g.region],phaseMovie,reduced,hud,cam,VIEW.w);
   }
   if(g.scene.openWater){biomeOverlay(c,g,cam,this.clock,this.reduceMotion.matches);}
   else if(!g.boss?.duel)foreground(c,g,cam,this.clock);
@@ -274,7 +313,7 @@ export class Renderer {
   else if(!g.exploration&&g.state==='DEEP'&&this.cinema.descentLineTime>0)this.cinema.caption(c,text(g.level.client.lineKey));
   if(g.boss?.duel&&g.boss.down&&g.boss.defeatTimer>0){
    drawVictory(c,g.boss.duel,this.duelActors,(xx,yy,h,u)=>drawCycle(c,this.hero.bite,u,xx,yy,h,1),
-    {b:{x:cam.screenX(g.boss.x),y:cam.screenY(g.boss.y)},p:{x:cam.screenX(x),y:cam.screenY(y)}});
+    {b:{x:cam.screenX(g.boss.x),y:cam.screenY(g.boss.y)},p:{x:cam.screenX(x),y:cam.screenY(y)}},VIEW.w);
   }else if(!g.exploration&&g.state==='BOSS'&&g.boss?.down){
    const b=g.boss,fade=Math.min(1,defeatTime(g)/.84);
    const heroX=cam.screenX(x)*(1-fade)+315*fade,heroY=cam.screenY(y)*(1-fade)+272*fade;

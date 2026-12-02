@@ -7,6 +7,8 @@
 </head>
 <body><main id="frame">
 <canvas id="game" aria-label="大肥鱼的饥饿进化游戏画面"></canvas><div id="screens"></div><div id="loading" role="status">加载中…</div>
-<nav id="touch" aria-label="触屏操作"><div class="stick-field" aria-label="游动触控区"></div><div id="stick"><span></span></div><div class="touch-actions">
-<button data-hold="dash" aria-label="冲刺">冲</button><button data-hold="bite" aria-label="咬击">咬</button><button data-hold="sing" aria-label="瞬发鲸歌">歌</button><button data-hold="skill" aria-label="形态技能">技</button><button data-hold="interact" aria-label="互动">互动</button>
-</div></nav><button class="pause-button" data-action="pause" aria-label="暂停">Ⅱ</button></main><span class="rotate-tip">横屏可看见更远的海域</span><script type="module" src="./src/expedition-main.js"></script></body></html>
+<nav id="touch" aria-label="触屏操作"><div id="stick" aria-hidden="true"><span></span></div>
+<button class="touch-skill" type="button" aria-label="形态技能">技</button>
+</nav><button class="pause-button" data-action="pause" aria-label="暂停">Ⅱ</button>
+<div id="rotate-tip" role="status">请横过手机继续游戏</div>
+</main><script type="module" src="./src/expedition-main.js"></script></body></html>

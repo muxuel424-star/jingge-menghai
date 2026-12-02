@@ -297,6 +297,26 @@ test('sea facilities boost, refill, scan, and preserve salvage across revisits',
   assert.ok(vault.loot.every(item=>game.entities.pickups.includes(item)));
 });
 
+test('a tapped facility keeps its reach and takes priority over a nearby gate',()=>{
+  const game=new Expedition().start();
+  const gate=game.scene.gate,jet=game.facilities[1];
+  Object.assign(jet,{x:gate.x,y:gate.y});
+  const interactTarget={kind:'facility',item:jet};
+  game.habitat.units=[];game.entities.fish=[];
+  run(game,2,{interactTarget});
+  assert.equal(jet.lastUse,-Infinity);
+
+  game.place(gate);
+  assert.ok(game.doorTarget);
+  run(game,1,{interactTarget});
+  assert.equal(game.transit,null);
+  assert.ok(game.player.jetAssist);
+
+  game.place(gate);
+  run(game,1,{interactTarget:{kind:'portal',item:game.doorTarget}});
+  assert.equal(game.transit?.door.kind,'boss');
+});
+
 test('bone whale patrols clear water and telegraphs a damaging charge when approached',()=>{
   const game=new Expedition().start(),p=game.player;
   const whales=game.habitat.units.filter(f=>f.key==='archiveWhale');

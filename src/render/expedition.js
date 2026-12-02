@@ -160,7 +160,7 @@ export function oceanPortals(c,g,cam,time,art,doors){
       const exit=door.kind==='exit',light=exit?'#b5ffcb':'#badfdd';
       c.save();c.translate(x,y);c.globalAlpha=target===door?1:exit?.85:.40;
       c.strokeStyle=light;c.lineWidth=3;c.beginPath();c.ellipse(0,0,29,45,0,0,TAU);c.stroke();
-      c.fillStyle=light;c.font='bold 20px '+UI;c.textAlign='center';c.fillText(target===door?'E':exit?'→':'←',0,7);c.restore();continue;
+      c.fillStyle=light;c.font='bold 20px '+UI;c.textAlign='center';c.fillText(target===door?(c.canvas.hudViewport?.touch?'点':'E'):exit?'→':'←',0,7);c.restore();continue;
     }
     const boss=door.kind==='boss'&&g.region>=g.progress.clears;
     const chartDoor=door.kind==='boss'&&g.scene.chart!=null;
@@ -180,7 +180,7 @@ export function oceanPortals(c,g,cam,time,art,doors){
     }
     if(target===door&&!g.transit){
       c.globalAlpha=1;c.fillStyle='#081c29';c.beginPath();c.roundRect(x-25,y+94,50,29,7);c.fill();
-      c.fillStyle='#d8fff7';c.font='bold 13px '+UI;c.textAlign='center';c.fillText('E  进',x,y+113);
+      c.fillStyle='#d8fff7';c.font='bold 13px '+UI;c.textAlign='center';c.fillText(c.canvas.hudViewport?.touch?'点按进入':'E  进',x,y+113);
     }
     c.restore();
   }
@@ -260,6 +260,8 @@ export function portalTransition(c,g,video){
 export function drawMovie(c,video,progress){
   if(!video||video.readyState<2||progress<0||progress>1)return false;
   c.save();c.globalAlpha=clamp(Math.min(progress,1-progress)*9);
-  c.drawImage(video,0,0,VIEW.w,VIEW.h);c.restore();
+  const scale=Math.max(VIEW.w/video.videoWidth,VIEW.h/video.videoHeight);
+  const width=video.videoWidth*scale,height=video.videoHeight*scale;
+  c.drawImage(video,(VIEW.w-width)/2,(VIEW.h-height)/2,width,height);c.restore();
   return true;
 }

@@ -51,7 +51,7 @@ export function drawBiomeLandmarks(c,g,cam,time){
     c.beginPath();c.ellipse(0,0,32+12*wave,29+11*wave,0,0,tau);c.globalAlpha=.5;c.stroke();c.globalAlpha=1;symbol(c,g.region,time+(d.wheel??0)*2);
     if(Math.hypot(g.player.x-d.x,g.player.y-d.y)<155){
       c.font='bold 16px "Microsoft YaHei",sans-serif';c.textAlign='center';c.lineWidth=4;c.strokeStyle='#132733';c.fillStyle=tint;
-      const txt=d.coolUntil>g.time?'已共鸣':b.contract.interact.name+(g.region===0?' · '+Math.floor(d.wheel)+'/3 圈':g.region===2?' · 合拍咬击':' · 咬击');
+      const txt=d.coolUntil>g.time?'已共鸣':b.contract.interact.name+(c.canvas.hudViewport?.touch?' · 点按':g.region===0?' · '+Math.floor(d.wheel)+'/3 圈':g.region===2?' · 合拍咬击':' · 咬击');
       c.strokeText(txt,0,-46);c.fillText(txt,0,-46);
     }c.restore();
   }
@@ -60,7 +60,7 @@ export function drawBiomeLandmarks(c,g,cam,time){
     c.save();c.translate(entry.x,entry.y);c.rotate(-.3);c.lineWidth=3;c.beginPath();
     for(let i=0;i<3;i++){const size=38+((i/3+time*.22)%1)*53;c.moveTo(size,0);c.ellipse(0,0,size,size*.64,0,0,tau);}
     c.stroke();c.restore();
-    if(entry===b.passage){c.fillStyle='#fff8ce';c.font='bold 16px sans-serif';c.textAlign='center';c.fillText('E · 穿过暗渠',entry.x,entry.y-75);}
+    if(entry===b.passage){c.fillStyle='#fff8ce';c.font='bold 16px sans-serif';c.textAlign='center';c.fillText(c.canvas.hudViewport?.touch?'点按 · 穿过暗渠':'E · 穿过暗渠',entry.x,entry.y-75);}
   }
   c.restore();
 }
