@@ -1,12 +1,14 @@
 import { P } from './palette.js';
 import { ellipse,poly } from './sprites.js';
+import { defeatTime } from './duel-actors.js';
 const TAU=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{const t=clamp(v);return t*t*(3-2*t);};
-function sprite(c,im,x,y,h,alpha=1){c.save();c.globalAlpha*=alpha;c.drawImage(im,x-h/2,y-h*.55,h,h);c.restore();}
+function sprite(c,im,x,y,h,alpha=1){c.save();c.globalAlpha*=alpha;c.imageSmoothingQuality='high';c.drawImage(im,x-h/2,y-h*.55,h,h);c.restore();}
 export function defeat(c,g,standing,rest,x,y,heroX,heroY){
- const b=g.boss,t=4-b.defeatTimer,settle=ease((t-.8)/1.1),release=ease((t-3.2)/.8);
+ const b=g.boss,t=defeatTime(g),settle=ease((t-.8)/1.1),release=ease((t-3.2)/.8);
+ const framing=g.exploration?.34+.66*ease(t/1.06):1;
  c.save();
  if(b.key==='claude'){
-  sprite(c,rest,x+release*20,y,330,1-release);
+  sprite(c,rest,x+release*20,y,330*framing,1-release);
   const transfer=ease(Math.max(0,t-.1)/3),px=x+(heroX-x)*transfer,py=y-55+(heroY-y+30)*transfer;
   // The whole handover shares this single lamp; the resting costume has none.
   c.strokeStyle=P.bone;c.lineWidth=3;c.beginPath();c.arc(px,py-15,9,Math.PI,TAU);c.stroke();
@@ -14,8 +16,11 @@ export function defeat(c,g,standing,rest,x,y,heroX,heroY){
   for(let i=0;i<6;i++){if(t<1+i*.35)continue;const xx=100+i*170;c.strokeStyle=P.bone;c.lineWidth=4;c.beginPath();c.moveTo(xx,100);c.lineTo(xx,55);c.quadraticCurveTo(xx+45,0,xx+90,55);c.lineTo(xx+90,100);c.stroke();ellipse(c,xx+45,49,4,7,P.lamp,null);}
  }else{
   const h=b.key==='gemini'?285:b.key==='grok'||b.key==='zhipu'?320:330;
-  sprite(c,standing,x,y,320,1-settle);
-  c.save();if(b.key==='qwen')c.translate(-settle*30,settle*5);sprite(c,rest,x,y+settle*38,h,settle*(1-release));c.restore();
+  if(settle<.23)sprite(c,standing,x,y+settle*12,320*framing*(1-.19*settle));
+  else{
+   c.save();if(b.key==='qwen')c.translate(-settle*30,settle*5);
+   sprite(c,rest,x,y+settle*38,h*framing*(.94+.06*settle),1-release);c.restore();
+  }
   if(b.key==='qwen'){
    const a=ease((t-2.7)/.7);c.save();c.globalAlpha=1-a;ellipse(c,x+67,y+142,28,7,P.paper,P.water,2);c.restore();
    if(a>0)for(let i=0;i<8;i++){const ang=i/8*TAU;ellipse(c,x+67+Math.cos(ang)*a*45,y+142-Math.sin(ang)*a*35,2,2,P.paper,null);}

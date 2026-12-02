@@ -1,0 +1,529 @@
+{
+  "正式版": {
+    "文件": "dist/鲸歌梦海-自由探索.html",
+    "SHA256": "eab541b360017fecd206a69563609b1be2af2795ab81993420e074657bfc8d3c",
+    "实机断言": "在 Chromium 浏览器中从主菜单开始，进入各房，使用实际游戏每帧输入。每组用相同的体力和阶段，水中对照从首领前方 290 单位外冲刺。",
+    "验证脚本": "tools/verify-duel-contact.cjs",
+    "旧包SHA256": "65ef9b2c5ed27fe1520d98171ef12b3f5c61260f0a40d70fc4fa024025962e18",
+    "原版对照": [
+      {
+        "id": 0,
+        "key": "grok",
+        "kind": "dash",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 0,
+        "key": "grok",
+        "kind": "bite",
+        "lost": 9.5,
+        "touched": true,
+        "swings": 1,
+        "impact": {
+          "x": 1166.2428907923997,
+          "y": 412
+        }
+      },
+      {
+        "id": 0,
+        "key": "grok",
+        "kind": "air",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 1,
+        "key": "qwen",
+        "kind": "dash",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 1,
+        "key": "qwen",
+        "kind": "bite",
+        "lost": 9.5,
+        "touched": true,
+        "swings": 1,
+        "impact": {
+          "x": 707.047870468328,
+          "y": 384.034728587976
+        }
+      },
+      {
+        "id": 1,
+        "key": "qwen",
+        "kind": "air",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 2,
+        "key": "gemini",
+        "kind": "dash",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 2,
+        "key": "gemini",
+        "kind": "bite",
+        "lost": 9.5,
+        "touched": true,
+        "swings": 1,
+        "impact": {
+          "x": 1166.2428907923997,
+          "y": 412
+        }
+      },
+      {
+        "id": 2,
+        "key": "gemini",
+        "kind": "air",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 3,
+        "key": "zhipu",
+        "kind": "dash",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 3,
+        "key": "zhipu",
+        "kind": "bite",
+        "lost": 9.5,
+        "touched": true,
+        "swings": 1,
+        "impact": {
+          "x": 1166.2428907923997,
+          "y": 412
+        }
+      },
+      {
+        "id": 3,
+        "key": "zhipu",
+        "kind": "air",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 4,
+        "key": "claude",
+        "kind": "dash",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      },
+      {
+        "id": 4,
+        "key": "claude",
+        "kind": "bite",
+        "lost": 9.5,
+        "touched": true,
+        "swings": 1,
+        "impact": {
+          "x": 1074.2028747924799,
+          "y": 407.822444642067
+        }
+      },
+      {
+        "id": 4,
+        "key": "claude",
+        "kind": "air",
+        "lost": 0,
+        "touched": false,
+        "swings": 0,
+        "impact": null
+      }
+    ],
+    "正式结果": [
+      {
+        "room": "grok",
+        "input": "dash",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "grok",
+        "input": "bite",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "grok",
+        "input": "water",
+        "damage": 0,
+        "swings": 0,
+        "impacts": 0
+      },
+      {
+        "room": "grok",
+        "scenario": "sheltered",
+        "damage": 0
+      },
+      {
+        "room": "grok",
+        "scenario": "exposed",
+        "damage": 20
+      },
+      {
+        "room": "qwen",
+        "input": "dash",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "qwen",
+        "input": "bite",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "qwen",
+        "input": "water",
+        "damage": 0,
+        "swings": 0,
+        "impacts": 0
+      },
+      {
+        "room": "qwen",
+        "scenario": "sheltered",
+        "damage": 0
+      },
+      {
+        "room": "qwen",
+        "scenario": "exposed",
+        "damage": 13
+      },
+      {
+        "room": "gemini",
+        "input": "dash",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "gemini",
+        "input": "bite",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "gemini",
+        "input": "water",
+        "damage": 0,
+        "swings": 0,
+        "impacts": 0
+      },
+      {
+        "room": "gemini",
+        "scenario": "sheltered",
+        "damage": 0
+      },
+      {
+        "room": "gemini",
+        "scenario": "exposed",
+        "damage": 15
+      },
+      {
+        "room": "zhipu",
+        "input": "dash",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "zhipu",
+        "input": "bite",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "zhipu",
+        "input": "water",
+        "damage": 0,
+        "swings": 0,
+        "impacts": 0
+      },
+      {
+        "room": "zhipu",
+        "scenario": "sheltered",
+        "damage": 0
+      },
+      {
+        "room": "zhipu",
+        "scenario": "exposed",
+        "damage": 16
+      },
+      {
+        "room": "claude",
+        "input": "dash",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "claude",
+        "input": "bite",
+        "damage": 9.5,
+        "swings": 1,
+        "impacts": 1
+      },
+      {
+        "room": "claude",
+        "input": "water",
+        "damage": 0,
+        "swings": 0,
+        "impacts": 0
+      },
+      {
+        "room": "claude",
+        "scenario": "sheltered",
+        "damage": 0
+      },
+      {
+        "room": "claude",
+        "scenario": "exposed",
+        "damage": 12
+      }
+    ]
+  },
+  "练招版": {
+    "文件": "artifacts/五场首领战/首领对战试玩.html",
+    "SHA256": "1710eee04c0f7ac71437d73f7ba9ef168109904f052ea7071eba4e0f2e1f274b",
+    "实机断言": "通过房间和阶段按钮打开全部十五个起点，然后执行方向、冲刺及 E 互动。在沉水校场实际咬入第二阶段后沿路线游至下一战区。",
+    "screens": [
+      {
+        "id": 0,
+        "phase": 1,
+        "zone": 0,
+        "scene": [
+          4160,
+          1450
+        ],
+        "cameraTravel": 375,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 0,
+        "phase": 2,
+        "zone": 1,
+        "scene": [
+          4160,
+          1450
+        ],
+        "cameraTravel": 476,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 0,
+        "phase": 3,
+        "zone": 2,
+        "scene": [
+          4160,
+          1450
+        ],
+        "cameraTravel": 449,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 1,
+        "phase": 1,
+        "zone": 0,
+        "scene": [
+          3080,
+          2440
+        ],
+        "cameraTravel": 241,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 1,
+        "phase": 2,
+        "zone": 1,
+        "scene": [
+          3080,
+          2440
+        ],
+        "cameraTravel": 366,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 1,
+        "phase": 3,
+        "zone": 2,
+        "scene": [
+          3080,
+          2440
+        ],
+        "cameraTravel": 343,
+        "solid": 18,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 2,
+        "phase": 1,
+        "zone": 0,
+        "scene": [
+          3390,
+          2200
+        ],
+        "cameraTravel": 337,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 2,
+        "phase": 2,
+        "zone": 1,
+        "scene": [
+          3390,
+          2200
+        ],
+        "cameraTravel": 446,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 2,
+        "phase": 3,
+        "zone": 2,
+        "scene": [
+          3390,
+          2200
+        ],
+        "cameraTravel": 474,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 3,
+        "phase": 1,
+        "zone": 0,
+        "scene": [
+          3650,
+          2090
+        ],
+        "cameraTravel": 335,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 3,
+        "phase": 2,
+        "zone": 1,
+        "scene": [
+          3650,
+          2090
+        ],
+        "cameraTravel": 468,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 3,
+        "phase": 3,
+        "zone": 2,
+        "scene": [
+          3650,
+          2090
+        ],
+        "cameraTravel": 439,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 4,
+        "phase": 1,
+        "zone": 0,
+        "scene": [
+          2990,
+          2370
+        ],
+        "cameraTravel": 342,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 4,
+        "phase": 2,
+        "zone": 1,
+        "scene": [
+          2990,
+          2370
+        ],
+        "cameraTravel": 470,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      },
+      {
+        "id": 4,
+        "phase": 3,
+        "zone": 2,
+        "scene": [
+          2990,
+          2370
+        ],
+        "cameraTravel": 448,
+        "solid": 17,
+        "interaction": true,
+        "guide": 5
+      }
+    ],
+    "travel": {
+      "phase": 2,
+      "zone": 1,
+      "travelSeen": true,
+      "waiting": false,
+      "delta": 1091,
+      "cameraDelta": 1556
+    },
+    "errors": []
+  }
+}

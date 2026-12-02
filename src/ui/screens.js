@@ -4,7 +4,7 @@ import { SOUVENIRS, AFTER_STORIES, SPECIES_NOTES, CODEX_FIELDS } from '../data/n
 const escape = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const t = id => escape(text('ui.' + id));
 const button = (action,label,primary=false) => '<button data-action="'+action+'" class="'+(primary?'primary':'')+'">'+label+'</button>';
-const night = n => n + ' ' + t('night');
+const night = n => t('night') + ' ' + n;
 export class Screens {
  constructor(root,meta,onAction){
   this.root=root;this.meta=meta;this.onAction=onAction;this.selected=1;this.mode='';this.game=null;
@@ -36,7 +36,7 @@ export class Screens {
    }).join('')+'</div><div class="brief-foot"><p>'+escape(text(level.client.lineKey))+'</p><div class="actions">'+(m.levels[this.selected].cleared?button('revisit',t('retry')):'')+button('accept',t('accept'),true)+'</div></div></section>';return;
   }
   if(mode==='BRIEF'){
-   const l=game?.level||level;this.root.innerHTML='<section class="panel centered"><div class="eyebrow">NIGHT '+l.level+' / DREAM DELIVERY</div><h2>'+escape(text(l.client.nameKey))+'</h2><p>'+escape(text(l.client.lineKey))+'</p><p class="tiny">'+t('briefText')+'</p><p class="tiny">'+t('tasks')+'：'+this.tasks()+'</p>'+this.assistance(l.level)+'<div class="actions">'+button('begin',t('begin'),true)+'</div></section>';
+   const l=game?.level||level;this.root.innerHTML='<section class="panel centered"><div class="eyebrow">STAGE '+l.level+' / MISSION BRIEF</div><h2>'+escape(text(l.client.nameKey))+'</h2><p>'+escape(text(l.client.lineKey))+'</p><p class="tiny">'+t('briefText')+'</p><p class="tiny">'+t('tasks')+'：'+this.tasks()+'</p>'+this.assistance(l.level)+'<div class="actions">'+button('begin',t('begin'),true)+'</div></section>';
    this.dialogue(l.client.lineKey);return;
   }
   if(mode==='PAUSE'){
@@ -63,7 +63,7 @@ export class Screens {
   if(mode==='DAWN'){
    const r=game.result,rc=r.receipt;
    const row=(a,b,i)=>'<div class="receipt-row" style="animation-delay:'+i*.08+'s"><span>'+a+'</span><strong>'+b+'</strong></div>';
-   this.root.innerHTML='<section class="panel receipt"><div class="eyebrow">WHALE PALACE / DAILY RECEIPT</div><h2>'+t('dawn')+'</h2><p class="receipt-head">'+(rc.win?t('victory'):t('failure.'+r.outcome))+'</p><div class="stamp">'+(rc.win?rc.rank:t('returnStamp'))+'</div>'+row(t('doneDream'),night(game.level.level),0)+row(t('resultCounts'),rc.delivered+' / '+rc.fragments+' / '+rc.melodies,1)+row(t('duration'),Math.floor(rc.seconds/60)+t('minute')+Math.floor(rc.seconds%60)+t('second'),2)+row(t('score'),rc.score,3)+row(t('incomeParts'),rc.wage+' / '+rc.taskPay+' / '+rc.first,4)+row(t('income')+(rc.win?'':'（'+t('failurePay')+'）'),'+'+rc.pay+' '+t('pearlUnit'),5)+(rc.earned.length?'<p class="tiny">'+rc.earned.map(a=>escape(a.name)).join(' · ')+'</p>':'')+this.assistance(game.level.level)+'<div class="actions">'+button('retry',t('retry'),true)+button('orders',t('ordersClose'))+'</div><p class="tiny">'+t('upgradeHint')+'</p></section>';
+   this.root.innerHTML='<section class="panel receipt"><div class="eyebrow">BATTLE RESULT</div><h2>'+t('dawn')+'</h2><p class="receipt-head">'+(rc.win?t('victory'):t('failure.'+r.outcome))+'</p><div class="stamp">'+(rc.win?rc.rank:t('returnStamp'))+'</div>'+row(t('doneDream'),night(game.level.level),0)+row(t('resultCounts'),rc.delivered+' / '+rc.fragments+' / '+rc.melodies,1)+row(t('duration'),Math.floor(rc.seconds/60)+t('minute')+Math.floor(rc.seconds%60)+t('second'),2)+row(t('score'),rc.score,3)+row(t('hits'),rc.win&&rc.hits===0?t('noHit'):rc.hits,4)+row(t('incomeParts'),rc.wage+' / '+rc.taskPay+' / '+rc.first,5)+row(t('income')+(rc.win?'':'（'+t('failurePay')+'）'),'+'+rc.pay+' '+t('pearlUnit'),6)+(rc.earned.length?'<p class="tiny">'+rc.earned.map(a=>escape(a.name)).join(' · ')+'</p>':'')+this.assistance(game.level.level)+'<div class="actions">'+button('retry',t('retry'),true)+button('orders',t('ordersClose'))+'</div><p class="tiny">'+t('upgradeHint')+'</p></section>';
    this.dialogue(rc.win?'ui.victory':'ui.failure.'+r.outcome);return;
   }
   if(mode==='MAP')this.root.innerHTML='<section class="panel map-panel"><div class="panel-top"><h3>'+t('mapTitle')+'</h3><span class="tiny">'+t('mapLegend')+'</span>'+button('resume',t('mapClose'))+'</div><canvas id="map" width="900" height="360"></canvas></section>';

@@ -1,0 +1,253 @@
+{
+  "测试方法": "Chrome 打开本地 HTML，通过游戏首页进入。每例从相同海域与初始形态开始，在无遮挡水域摆放一尾真实物种，短暂定住猎物；用真实键盘事件触发，一次咬击观察 14 个模拟步，每步 1/60 秒。按键、相对起始坐标与观察时长两版相同。移动/冲刺预热分别为 3/6 个输入步。截图是游戏画布原始画面的裁切。",
+  "前版": {
+    "version": "before",
+    "sha256": "8b2841fb14973fcc05bd5ae33f0a9bfdc21d34791e18c82bb869b264e405b5a5",
+    "tests": [
+      {
+        "case": "flank",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 2,
+          "dy": 35
+        },
+        "eaten": false,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      },
+      {
+        "case": "released-down",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 0,
+          "dy": 122
+        },
+        "eaten": false,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 88.6,
+        "dy": 37.6,
+        "hits": []
+      },
+      {
+        "case": "dash-graze",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 20,
+          "dy": 39
+        },
+        "eaten": false,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 183,
+        "dy": 0,
+        "hits": []
+      },
+      {
+        "case": "whale-tail",
+        "prey": "archiveWhale",
+        "r": 195,
+        "placement": {
+          "dx": 373,
+          "dy": 126
+        },
+        "eaten": false,
+        "beforeHP": 429,
+        "afterHP": 429,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      },
+      {
+        "case": "whale-empty",
+        "prey": "archiveWhale",
+        "r": 195,
+        "placement": {
+          "dx": 373,
+          "dy": 435
+        },
+        "eaten": false,
+        "beforeHP": 429,
+        "afterHP": 429,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      },
+      {
+        "case": "behind-empty",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": -128,
+          "dy": 0
+        },
+        "eaten": false,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      }
+    ]
+  },
+  "修复版": {
+    "version": "after",
+    "sha256": "65ef9b2c5ed27fe1520d98171ef12b3f5c61260f0a40d70fc4fa024025962e18",
+    "tests": [
+      {
+        "case": "flank",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 2,
+          "dy": 35
+        },
+        "eaten": true,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 87,
+        "dy": 0,
+        "hits": [
+          {
+            "type": "eat",
+            "kind": "fry",
+            "x": 4102,
+            "y": 2175
+          },
+          {
+            "type": "bite",
+            "hit": true,
+            "kind": "fry",
+            "x": 4102,
+            "y": 2175
+          }
+        ]
+      },
+      {
+        "case": "released-down",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 0,
+          "dy": 122
+        },
+        "eaten": true,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 0,
+        "dy": 96.7,
+        "hits": [
+          {
+            "type": "eat",
+            "kind": "fry",
+            "x": 4100,
+            "y": 2266.0578434734475
+          },
+          {
+            "type": "bite",
+            "hit": true,
+            "kind": "fry",
+            "x": 4100,
+            "y": 2266.0578434734475
+          }
+        ]
+      },
+      {
+        "case": "dash-graze",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": 20,
+          "dy": 39
+        },
+        "eaten": true,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 141,
+        "dy": 0,
+        "hits": [
+          {
+            "type": "eat",
+            "kind": "fry",
+            "x": 4142.358853942503,
+            "y": 2179
+          },
+          {
+            "type": "bite",
+            "hit": true,
+            "kind": "fry",
+            "x": 4142.358853942503,
+            "y": 2179
+          }
+        ]
+      },
+      {
+        "case": "whale-tail",
+        "prey": "archiveWhale",
+        "r": 195,
+        "placement": {
+          "dx": 373,
+          "dy": 126
+        },
+        "eaten": false,
+        "beforeHP": 429,
+        "afterHP": 395.75,
+        "dx": 87,
+        "dy": 0,
+        "hits": [
+          {
+            "type": "wild.hurt",
+            "kind": "archiveWhale",
+            "x": 4118.45222873301,
+            "y": 2145.8635183930014,
+            "amount": 33.25
+          },
+          {
+            "type": "bite",
+            "hit": true,
+            "kind": "archiveWhale",
+            "x": 4118.45222873301,
+            "y": 2145.8635183930014
+          }
+        ]
+      },
+      {
+        "case": "whale-empty",
+        "prey": "archiveWhale",
+        "r": 195,
+        "placement": {
+          "dx": 373,
+          "dy": 435
+        },
+        "eaten": false,
+        "beforeHP": 429,
+        "afterHP": 429,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      },
+      {
+        "case": "behind-empty",
+        "prey": "fry",
+        "r": 6,
+        "placement": {
+          "dx": -128,
+          "dy": 0
+        },
+        "eaten": false,
+        "beforeHP": 1,
+        "afterHP": 1,
+        "dx": 115.7,
+        "dy": 0,
+        "hits": []
+      }
+    ]
+  },
+  "负例": "远离的后方小鱼，以及鲸尾上方留空，两版都没有产生吞食或伤害。"
+}

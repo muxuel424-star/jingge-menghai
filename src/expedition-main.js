@@ -1,0 +1,220 @@
+import {drawJournalRoute} from './render/voyage-log.js';
+import {voyage} from './data/voyage.js';
+import { ABILITIES, EXPEDITION, upgradeCost } from './data/expedition.js';
+import { TUNING as T } from './data/tuning.js';
+import { Expedition, formAvailable } from './sim/expedition.js';
+import { EventBus } from './sim/bus.js';
+import { Meta } from './ui/meta.js';
+import { Renderer } from './render/renderer.js';
+import { AudioEngine } from './audio/engine.js';
+import { expeditionSamples } from './audio/expedition-samples.js';
+import { ExpeditionHome } from './ui/expedition-home.js';
+
+const frame=document.querySelector('#frame'),canvas=document.querySelector('#game');
+const root=document.querySelector('#screens'),loading=document.querySelector('#loading');
+const bus=new EventBus(),meta=new Meta();
+const game=new Expedition({seed:267125,meta:meta.data,bus});
+const renderer=new Renderer(canvas,bus,meta.settings),audio=new AudioEngine({bus,samples:expeditionSamples});
+const home=new ExpeditionHome(root,renderer);
+const keys=new Set();
+const held={x:0,y:0,dash:false,bite:false,sing:false,skill:false,interact:false};
+const stick=document.querySelector('#stick'),knob=stick.querySelector('span');
+const metrics={frames:0,simMs:0,frameMs:0,maxSimMs:0,maxFrameMs:0};
+let mode='TITLE',ready=false,last=0,stickId=null,songTap=false,formTap=false,biteTap=false;
+
+function clearInput(){
+  keys.clear();Object.assign(held,{x:0,y:0,dash:false,bite:false,sing:false,skill:false,interact:false});
+  songTap=formTap=biteTap=false;game.hudExpanded=false;
+  stickId=null;stick.classList.remove('active');stick.style.left=stick.style.top='';knob.style.transform='';game.cancelHeld();
+}
+function show(next){
+  if(next!=='TITLE')home.unmount();
+  if(next!==mode)clearInput();
+  mode=next;frame.dataset.play=String(mode==='PLAY');
+  frame.dataset.home=String(mode==='TITLE');
+  renderer.resize();
+  audio.suspend(mode==='PAUSE');
+  if(mode==='PLAY'){root.replaceChildren();return;}
+  if(mode==='PAUSE'){
+    root.innerHTML='<section class="panel" aria-label="暂停"><h2>暂停</h2><div class="actions"><button class="primary" data-action="resume">继续</button><button data-action="home">结束本局</button></div></section>';
+    return;
+  }
+  if(mode==='RESULT'){
+    const {outcome,starved,score,eaten,maxDepth,earned,newRecord}=game.result;
+    const log=game.result;
+    const title=outcome==='CLEARED'?'五海通关':outcome==='RETURNED'?'本次探索结束':starved?'饱食耗尽':'本次探索结束';
+    root.innerHTML=`<div class="result-veil"><section class="result-panel" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="log-heading">航海日志</div><h2 id="result-title">${title}</h2>
+      <canvas class="log-map" width="480" height="48" aria-hidden="true"></canvas><div class="log-route" aria-label="本次航线">${voyage.map((sea,i)=>'<span class="'+(log.route.includes(i)?'visited':'')+'">'+sea.name+'</span>').join('')}</div>
+      ${log.killer?'<p class="loss-line">'+(log.starved?'因饥饿力竭':'最后一击来自'+log.killer)+' · '+(log.lost?log.lost+' 颗珍珠留在原地，下次靠近有 20 秒拾回。':'本局没有珍珠散落。')+'</p>':''}
+      <dl>
+        <div><dt>${newRecord?'新纪录':'得分'}</dt><dd>${score.toLocaleString('en-US')}</dd></div>
+        <div><dt>吞食</dt><dd>${eaten} 只</dd></div>
+        <div><dt>最深</dt><dd>${maxDepth} m</dd></div>
+        <div><dt>珍珠</dt><dd>+${earned}</dd></div>
+        <div><dt>最高连击</dt><dd>×${log.maxCombo}</dd></div>
+        <div><dt>最大猎物</dt><dd>${log.largest?.name??'无'}</dd></div>
+      </dl><div class="log-size" aria-label="本局体型变化"><i></i><i style="transform:scale(${(log.displaySize/log.initialSize).toFixed(3)})"></i><span>${log.initialSize.toFixed(2)}× → ${log.displaySize.toFixed(2)}×</span></div><button class="primary" data-action="continue-home">返回养成</button></section></div>`;
+    drawJournalRoute(root.querySelector('.log-map'),log.route);
+    return;
+  }
+  const first=!game.progress.titleSeen;home.mount(game.progress,meta.pearls,meta.settings,game.result);if(first){game.progress.titleSeen=true;meta.save(true);}
+}
+
+let audioPending;
+function unlockAudio(){
+  audioPending??=audio.init().then(()=>audio.setMuted(meta.settings.muted)).catch(()=>{audioPending=null;});
+  return audioPending;
+}
+let titleSung=false;
+function titleSong(){if(titleSung)return;titleSung=true;unlockAudio().then(()=>bus.emit('duel.cue',{cue:'song'}));}
+home.onTitleGesture=titleSong;
+function action(name,{key}={}){
+  const audioReady=unlockAudio();
+  if(name==='begin'&&mode==='TITLE'){if(game.runSerial===0)titleSong();game.start({withIntro:true});return;}
+  if(name==='continue-home'&&mode==='RESULT'){show('TITLE');return;}
+  if(name==='home'&&mode==='PAUSE'){game.finish('RETURNED');return;}
+  if(name==='pause'&&mode==='PLAY'){
+    if(game.diveTimer>0){game.diveTimer=0;return;}
+    if(!game.transit)show('PAUSE');
+    return;
+  }
+  if((name==='resume'||name==='pause')&&mode==='PAUSE'){show('PLAY');return;}
+  if(name==='mute'){
+    meta.settings.muted=!meta.settings.muted;audio.setMuted(meta.settings.muted);
+    meta.save(true);if(mode==='TITLE')home.updateSound(meta.settings.muted);
+    return;
+  }
+  if(mode!=='TITLE')return;
+  const {showroom}=home;
+  if(name==='show-forms'||name==='form'&&!formAvailable(game.progress,key)){
+    showroom.open(home.element,key??game.progress.form,game.progress,meta.pearls);return;
+  }
+  if(name==='close-forms'){showroom.close();return;}
+  if(name==='preview-form'){showroom.select(key,game.progress,meta.pearls);return;}
+  if(name==='replay-skill'){showroom.replay();return;}
+  const isPurchase=name==='buy-form'&&game.purchaseForm(key);
+  if(name==='buy'&&Object.hasOwn(ABILITIES,key)){
+    const level=game.progress.levels[key],price=upgradeCost(level);
+    if(level>=EXPEDITION.upgradeLimit||meta.pearls<price)return;
+    meta.data.pearls-=price;game.progress.levels[key]++;
+    meta.save(true);
+    const streak=home.purchased(key,game.progress,meta.pearls,price);
+    audioReady.then(()=>{
+      if(mode==='TITLE')bus.emit('ui.upgrade',{key,level:level+1,streak,max:level+1===EXPEDITION.upgradeLimit});
+    });
+  }else if((isPurchase||name==='form'||name==='equip-form')&&game.progress.form!==key&&formAvailable(game.progress,key)){
+    game.progress.form=key;meta.save(true);home.changedForm(game.progress);
+    home.updateValues(game.progress,meta.pearls);
+    showroom.update(game.progress,meta.pearls);
+    if(isPurchase){home.rollWallet(meta.pearls);showroom.unlocked();}
+    audioReady.then(()=>{if(mode==='TITLE')bus.emit(isPurchase?'ui.form.unlock':'ui.form.select');});
+  }
+}
+
+bus.on('state.change',({to})=>{
+  if(to==='DEEP'||to==='BOSS'){if(mode!=='PLAY')show('PLAY');}
+  if(to==='DAWN')show('RESULT');
+});
+bus.on('expedition.save',()=>meta.save(true));
+bus.on('run.finish',({outcome})=>{
+  if(outcome==='DEVOURED')renderer.animator.trigger('hurt');
+  if(outcome==='CLEARED')renderer.animator.trigger('evolve');
+});
+bus.on('expedition.region',()=>{renderer.camera.ready=false;renderer.terrain.clear();game.hudExpanded=false;game.missionPopup=null;game.hudTaskHotspot=null;});
+bus.on('mission.complete',({title})=>{game.missionPopup={title,until:game.time+2};});
+frame.addEventListener('pointerdown',event=>{
+  if(mode!=='PLAY'||game.boss||!game.hudTaskHotspot||event.target.closest('button'))return;
+  const t=game.hudTaskHotspot,box=canvas.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+  if(x<t.x-2||x>t.x+t.w+2||y<t.y-5||y>t.y+t.h+5)return;
+  game.hudExpanded=!game.hudExpanded;event.preventDefault();event.stopPropagation();
+},true);
+root.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-action]');
+  if(button)action(button.dataset.action,{key:button.dataset.key});
+});
+document.querySelector('.pause-button').addEventListener('click',()=>action('pause'));
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='escape'){
+    if(e.repeat)return;
+    if(mode==='RESULT')action('continue-home');
+    else if(game.boss?.down&&game.boss.defeatTimer>0)game.skipDescent();
+    else if(mode==='PLAY'||mode==='PAUSE')action('pause');
+    return;
+  }
+  if(k==='m'&&!e.repeat){action('mute');return;}
+  if(mode!=='PLAY')return;
+  if(k==='tab'){e.preventDefault();if(!e.repeat)game.hudExpanded=!game.hudExpanded;return;}
+  if(k==='j'&&!e.repeat)biteTap=true;
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+  if(!e.repeat&&(k==='f'||k===' '))songTap=true;
+  if(!e.repeat&&k==='r')formTap=true;
+  keys.add(k);unlockAudio();
+});
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>{clearInput();if(mode==='PLAY'&&!game.transit)show('PAUSE');});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden)clearInput();});
+window.addEventListener('resize',()=>renderer.resize());
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+  if(mode!=='PLAY'||e.pointerType==='touch'||e.button>2)return;
+  if(e.button===0){held.bite=true;biteTap=true;}else if(e.button===2){held.sing=true;songTap=true;}else return;
+  canvas.setPointerCapture(e.pointerId);unlockAudio();e.preventDefault();
+});
+canvas.addEventListener('pointerup',e=>{if(e.button===0)held.bite=false;if(e.button===2)held.sing=false;});
+for(const event of ['pointercancel','lostpointercapture'])
+  canvas.addEventListener(event,()=>{held.bite=held.sing=false;});
+for(const b of document.querySelectorAll('[data-hold]')){
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();b.setPointerCapture(e.pointerId);held[b.dataset.hold]=true;
+    if(b.dataset.hold==='sing')songTap=true;
+    if(b.dataset.hold==='bite')biteTap=true;
+    if(b.dataset.hold==='skill')formTap=true;
+    unlockAudio();
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>{held[b.dataset.hold]=false;});
+}
+function moveStick(e){
+  const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  const d=Math.max(r.width*.35,Math.hypot(x,y));held.x=x/d;held.y=y/d;
+  knob.style.transform='translate('+held.x*25+'px,'+held.y*25+'px)';
+}
+const stickField=document.querySelector('.stick-field');
+stickField.addEventListener('pointerdown',e=>{
+  if(mode!=='PLAY'||stickId!==null)return;e.preventDefault();
+  const f=frame.getBoundingClientRect(),r=stick.offsetWidth/2;
+  const x=Math.max(r,Math.min(f.width*.53-r,e.clientX-f.left)),y=Math.max(r,Math.min(f.height-r,e.clientY-f.top));
+  stick.style.left=(x-r)+'px';stick.style.top=(y-r)+'px';stick.classList.add('active');
+  stickId=e.pointerId;stickField.setPointerCapture(stickId);moveStick(e);unlockAudio();
+});
+stickField.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])stickField.addEventListener(event,e=>{
+  if(e.pointerId!==stickId)return;stickId=null;held.x=held.y=0;knob.style.transform='';stick.classList.remove('active');stick.style.left=stick.style.top='';
+});
+function animate(now){
+  const begin=performance.now(),dt=last?Math.min(T.sim.maxDt,(now-last)/1000):0;last=now;
+  if(mode==='PLAY'){
+    const consumeTap=game.accumulator+dt+T.sim.epsilon>=T.sim.step;
+    game.step(dt,{x:Number(keys.has('d')||keys.has('arrowright'))-Number(keys.has('a')||keys.has('arrowleft'))+held.x,
+      y:Number(keys.has('s')||keys.has('arrowdown'))-Number(keys.has('w')||keys.has('arrowup'))+held.y,
+      dash:keys.has('shift')||held.dash,bite:biteTap||keys.has('j')||held.bite,sing:songTap||keys.has('f')||keys.has(' ' )||held.sing,
+      skill:formTap||keys.has('r')||held.skill,interact:keys.has('e')||held.interact});
+    if(consumeTap)songTap=formTap=biteTap=false;
+    metrics.simMs=performance.now()-begin;metrics.maxSimMs=Math.max(metrics.maxSimMs,metrics.simMs);
+  }
+  if(mode!=='TITLE'){
+    renderer.step(game,mode==='PAUSE'?0:dt);
+    renderer.draw(game,Math.min(1,game.accumulator/T.sim.step),mode,meta);
+  }
+  audio.update(game);
+  metrics.frames++;metrics.frameMs=performance.now()-begin;metrics.maxFrameMs=Math.max(metrics.maxFrameMs,metrics.frameMs);
+  requestAnimationFrame(animate);
+}
+window.addEventListener('pagehide',()=>meta.flush());
+window.__jg2d={game,meta,renderer,audio,metrics,action,get screen(){return mode;},get ready(){return ready;},
+  step(n,input={}){for(let i=0;i<n;i++)game.step(T.sim.step,input);}
+};
+Promise.all([renderer.init(),home.prepare()]).then(()=>{
+  ready=true;loading.textContent='';show('TITLE');requestAnimationFrame(animate);
+}).catch(error=>{console.error(error);loading.textContent='加载失败';});

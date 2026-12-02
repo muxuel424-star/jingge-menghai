@@ -1,4 +1,5 @@
 import { SEA } from '../palette.js';
+import { expandDepth } from './expand-depth.js';
 // Layouts are authored in the five level files, never randomized.
 // 05's six surface beats total 450s; 02's 360s rift fallback wins at runtime.
 // Timings describe content goals; swimming is never artificially held behind a timer.
@@ -153,5 +154,6 @@ export function defineLevel(spec) {
   };
   surface.breakables = shortcutLatch(surface.shortcuts, spec.surfacePath);
   deep.breakables = shortcutLatch(deep.shortcuts, spec.deepPath);
-  return { key: spec.key, level, pressure: level, nameKey: `level.${level}.name`, client: { nameKey: `level.${level}.client`, lineKey: `level.${level}.line`, summaryKey: `level.${level}.summary` }, palette: SEA[level - 1], boss: spec.boss, surface, deep, surfaceBeats, deepBeats, fragments, targetSeconds: 900 };
+  const expanded = expandDepth(deep,spec.key);
+  return { key: spec.key, level, pressure: level, nameKey: `level.${level}.name`, client: { nameKey: `level.${level}.client`, lineKey: `level.${level}.line`, summaryKey: `level.${level}.summary` }, palette: SEA[level - 1], boss: spec.boss, surface, deep:expanded, surfaceBeats, deepBeats:expanded.beats, fragments, targetSeconds: 900 };
 }

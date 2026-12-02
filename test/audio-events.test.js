@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SoundEffects } from '../src/audio/sfx.js';
-import { MODES, BOSS_TELLS } from '../src/data/audio.js';
+import { MODES, BOSS_TELLS, MIX } from '../src/data/audio.js';
 import { BOSSES } from '../src/data/index.js';
 import { Song } from '../src/sim/song.js';
 
@@ -24,6 +24,53 @@ test('actual simulation event aliases produce pickup, enemy, armor and movement 
     const { sfx, tones } = probe(); sfx.event(name, data);
     assert.ok(tones.length + sfx.pending.length > 0, `${name} must be audible`);
   }
+});
+
+test('same-frame meals each retrigger a centered sound, with separate normal and gold accents', () => {
+  const { engine, sfx, tones } = probe();
+  engine.distance = data => ({ volume: data.x != null ? 0 : 1, pan: 0 });
+  for (let i = 0; i < 5; i++) sfx.event('eat', { kind: 'needle', wildlife: true, size: 11, x: 3000, combo: i + 1 });
+  for (let i = 0; i < 3; i++) sfx.event('eat', { kind: 'needle', wildlife: true, size: 11, x: 3000, golden: true });
+  assert.equal(tones.filter(tone => tone.wave === 'noise').length, 1);
+  for (let i = 0; i < 36; i++) {
+    engine.ctx.currentTime += 1 / 60;
+    sfx.flush();
+  }
+  const transients = tones.filter(tone => tone.wave === 'noise');
+  assert.equal(transients.length, 8);
+  assert.ok(transients.slice(0, 5).every(tone => tone.pan === 0 && tone.filter.frequency === 3400));
+  assert.ok(transients.slice(5).every(tone => tone.pan === 0 && tone.filter.frequency === 4750));
+  assert.ok(transients.slice(1).every((tone, i) => tone.when - transients[i].when >= .039 - 1e-6));
+  assert.equal(sfx.meals.length, 0);
+});
+
+test('a full audio frame defers a meal until a voice is available', () => {
+  const { engine, sfx, tones } = probe();
+  engine.issued = MIX.voicesPerFrame;
+  sfx.event('eat', { kind: 'fry' });
+  assert.equal(tones.length, 0);
+  assert.equal(sfx.meals.length, 1);
+  engine.issued = 0;
+  sfx.flush();
+  assert.ok(tones.length > 0);
+  assert.equal(sfx.meals.length, 0);
+});
+
+test('the expedition uses available recordings for different meals and impact actions', () => {
+  const { engine, sfx, tones } = probe();
+  engine.samples = new Map(['gulpQuick', 'gulpWet', 'gulpDeep', 'goldChime', 'chomp', 'impact', 'splashOut']
+    .map(key => [key, {}]));
+  sfx.event('eat', { kind: 'needle', combo: 1, size: 12 });
+  sfx.event('eat', { kind: 'needle', combo: 2, size: 12 });
+  sfx.event('eat', { kind: 'abyss', size: 28, golden: true });
+  sfx.event('jet.bounce', { count: 2, power: .88 });
+  for (let i = 0; i < 18; i++) {
+    engine.ctx.currentTime += 1 / 60;
+    sfx.flush();
+  }
+  const samples = tones.map(tone => tone.sample);
+  assert.deepEqual(samples, ['gulpQuick', 'impact', 'splashOut', 'gulpWet', 'goldChime', 'gulpDeep', 'chomp']);
+  assert.ok(tones.every(tone => tone.bus === 'sfx'));
 });
 
 test('every authored Boss skill has a distinct windup score in that encounter', () => {

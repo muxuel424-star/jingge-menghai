@@ -2,6 +2,8 @@ import { SPECIES } from '../../data/species.js';
 import { TUNING as T } from '../../data/tuning.js';
 import { distance, normalize, clamp } from '../math.js';
 import { emergence, activeEmergence, corpseTarget, leaveRemains } from './emergence.js';
+import { text } from '../../data/dialogue.js';
+import { swimForage } from './chart-forage.js';
 const SPECIAL = new Set(['flash','vortex','charge','rush','suction','lungeTell','lunge','open']);
 const enter = (f, action, game) => { f.action = action; f.stateT = 0; f.tellT = (SPECIES[f.kind] ?? SPECIES.fry).actions.find(a => a.key === action)?.tell ?? 0; if (game && f.tellT) game.emit('fish.tell', { kind: f.kind, windup: f.tellT, x: f.x, y: f.y }); };
 function request(game, f, action) {
@@ -20,10 +22,17 @@ function chase(f, target, dt, speed) {
 }
 export function tickFish(game, dt) {
   const p = game.player, smoke = p.buffs.some(b => b.key === 'smoke') || game.targetGrace > 0;
+  const litLanterns = [];
+  for (const event of game.ecologyEvents) if (event.type === 'lantern') {
+    const lantern = game.fish.find(f => f.id === event.sourceId && !f.eaten);
+    if (lantern) litLanterns.push(lantern);
+  }
   const lure = new Set((p.singing || game.song.resonance > 0) ? game.fish.filter(f => ['fry','dreamfish'].includes(f.kind) && !f.eaten && distance(f, p) < game.songRadius).sort((a, b) => distance(a, p) - distance(b, p)).slice(0, SPECIES.fry.songLureCount).map(f => f.id) : []);
   for (const f of game.fish) {
+    if(f.frenzyMeal)continue;
     f.prevX = f.x; f.prevY = f.y;
     if (f.eaten || distance(f, p) > T.sim.activeRadius) continue;
+    if(f.hitFlash>0)f.hitFlash=Math.max(0,f.hitFlash-dt);
     const spec = SPECIES[f.kind] ?? SPECIES.fry, d = distance(f, p);
     f.cooldown = Math.max(0, f.cooldown - dt); f.bounceCd = Math.max(0, f.bounceCd - dt);
     if (f.stun > 0) { f.stun = Math.max(0, f.stun - dt); f.tellT = 0; if (!f.stun) { f.perfectStun = false; enter(f, spec.initial); } continue; }
@@ -39,10 +48,11 @@ export function tickFish(game, dt) {
         const event = emergence(game, 'scatter', f, SPECIES.fry.actions.find(a => a.key === 'flee').duration, school.map(other => other.id));
         if (event) for (const other of school) enter(other, 'flee');
       }
-      const lantern = game.fish.find(l => l.kind === 'lantern' && !l.eaten && activeEmergence(game, 'lantern', l) && distance(l, f) < SPECIES.lantern.triggerRadius);
+      const lantern = litLanterns.find(l => !l.eaten && distance(l, f) < SPECIES.lantern.triggerRadius);
       if (f.action === 'flee') { drift(f, dt, T.tiers[p.tier].speed * spec.fleeSpeedMul, p); if (f.stateT > action.duration) enter(f, 'school'); }
       else if (lure.has(f.id)) chase(f, p, dt, T.fish.lureSpeed);
       else if (lantern) chase(f, lantern, dt, T.fish.frySpeed);
+      else if (f.forageSite) swimForage(f, game.time, dt, game.scene.waterline);
       else { f.x += Math.cos(game.time * .7 + f.phase) * T.fish.frySpeed * dt; f.y += Math.sin(game.time * 1.4 + f.phase) * T.fish.frySpeed * .35 * dt; }
     } else if (f.kind === 'jelly') {
       f.y = f.homeY + Math.sin(game.time * .8 + f.phase) * 22;
@@ -52,7 +62,7 @@ export function tickFish(game, dt) {
       const tail = game.entities.dreamChain.at(-1), target = tail ?? game.fish.find(a => a.kind === 'dreamfish' && !a.eaten);
       if (target) { chase(f, target, dt, action.speed ?? 38); if (distance(f, target) < f.r && !f.cooldown) {
         if (!emergence(game, 'steal', f, T.chain.stealCd, [target.id])) continue;
-        if (tail) { f.stolen += game.scatterDreams(game.rng.int(...spec.steal), true); game.emit('notify', { text: '它叼走了你的梦', ttl: 2 }); }
+        if (tail) { f.stolen += game.scatterDreams(game.rng.int(...spec.steal), true); game.emit('notify', { text: text('ui.stolen'), ttl: 2 }); }
         else { target.eaten = true; target.respawn = T.fish.respawn; f.stolen++; leaveRemains(game, target); }
         f.cooldown = T.chain.stealCd;
       } }
@@ -63,7 +73,10 @@ export function tickFish(game, dt) {
     } else if (f.kind === 'lantern') {
       if (f.action === 'pulse') {
         drift(f, dt, T.fish.idleSpeed); f.lureTimer = Math.max(0, (f.lureTimer ?? 0) - dt);
-        if (!f.lureTimer && emergence(game, 'lantern', f, T.ecology.lanternLureDuration)) f.lureTimer = spec.lurePeriod;
+        if (!f.lureTimer && emergence(game, 'lantern', f, T.ecology.lanternLureDuration)) {
+          f.lureTimer = spec.lurePeriod;
+          if (!litLanterns.includes(f)) litLanterns.push(f);
+        }
         if (d < spec.triggerRadius && !smoke && !f.cooldown) request(game, f, 'flash');
       }
       if (f.action === 'flash' && f.stateT >= action.duration) {
@@ -107,6 +120,7 @@ export function tickFish(game, dt) {
       if (f.action === 'lunge') { f.x += f.locked.x * action.speed * dt; f.y += f.locked.y * action.speed * dt; if (d < f.r + p.r) game.damagePlayer(spec.dmg, f.kind, f); }
       if (action.duration && f.stateT >= action.duration) { enter(f, action.next, game); if (f.action === 'lurk') f.cooldown = T.fish.abyssCd * game.pressureConfig.fishCd; }
     }
+    if(f.forageSite)f.y=Math.max(game.scene.waterline+f.r,f.y);
     game.terrain.resolve(f, f.r, 2);
     if (Math.abs(f.x - f.homeX) > T.fish.homeRange && !SPECIAL.has(f.action)) f.dir *= -1;
   }

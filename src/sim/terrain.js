@@ -46,11 +46,23 @@ function closestEdge(points, x, y) {
   return { ...nearest, inside };
 }
 
+function polygonEdge(solid,x,y){
+  const outer=closestEdge(solid.points,x,y);
+  if(!solid.holes?.length)return outer;
+  let inside=outer.inside,nearest=outer;
+  for(const ring of solid.holes){
+    const inner=closestEdge(ring,x,y);
+    if(inner.inside)inside=false;
+    if(inner.distance<nearest.distance)nearest=inner;
+  }
+  return {...nearest,inside};
+}
+
 export function solidContains(solid, x, y, padding = 0) {
   if (!solid.points) return Math.hypot((x - solid.x) / (solid.rx + padding), (y - solid.y) / (solid.ry + padding)) < 1 - 1e-7;
   if (solid.aabb && (x < solid.aabb.left - padding || x > solid.aabb.right + padding
     || y < solid.aabb.top - padding || y > solid.aabb.bottom + padding)) return false;
-  const edge = closestEdge(solid.points, x, y);
+  const edge = polygonEdge(solid, x, y);
   return edge.inside || edge.distance < padding - 1e-6;
 }
 
@@ -64,7 +76,7 @@ function slide(entity, nx, ny) {
 
 function collidePolygon(entity, padding, solid) {
   if (!solidContains(solid, entity.x, entity.y, padding)) return;
-  const edge = closestEdge(solid.points, entity.x, entity.y);
+  const edge = polygonEdge(solid, entity.x, entity.y);
   let nx = entity.x - edge.x;
   let ny = entity.y - edge.y;
   if (edge.inside) { nx *= -1; ny *= -1; }
@@ -75,7 +87,7 @@ function collidePolygon(entity, padding, solid) {
     const normalLength = Math.hypot(nx, ny);
     nx /= normalLength;
     ny /= normalLength;
-    const probe = closestEdge(solid.points, edge.x + nx * 0.1, edge.y + ny * 0.1);
+    const probe = polygonEdge(solid, edge.x + nx * 0.1, edge.y + ny * 0.1);
     if (probe.inside) { nx *= -1; ny *= -1; }
   } else {
     nx /= length;

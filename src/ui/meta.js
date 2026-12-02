@@ -1,6 +1,7 @@
 import { UPGRADES, MISSIONS } from '../data/items.js';
 import { SAVE_KEY, LEGACY_KEY, RANKS, ACHIEVEMENTS, META_RULES } from '../data/meta.js';
 import { SPECIES_NOTES } from '../data/narrative.js';
+import { expeditionProgress } from '../sim/expedition.js';
 const int = (v, lo = 0, hi = Number.MAX_SAFE_INTEGER) => Math.min(hi, Math.max(lo, Math.floor(Number(v) || 0)));
 const unique = (a) => [...new Set(Array.isArray(a) ? a : [])];
 const melodyIds = l => unique(l?.melodyIds).filter(i=>[0,1,2].includes(i));
@@ -11,7 +12,7 @@ export function freshSave() {
     levels: Object.fromEntries([1,2,3,4,5].map((n) => [n, { unlocked: n === 1, cleared: false, best: null, fragments: [0,0,0], melody: 0, melodyIds: [], runs: 0, failures: 0 }])),
     missions: { active: [], done: [], runComplete: [] }, codex: { species: [], fragments: [], hearts: [] },
     achievements: [], souvenirs: [], lastSeed: null, stats: { runs: 0, wins: 0, bestScore: 0, totalDreams: 0, totalEaten: 0, totalAbyss: 0 },
-    unlocks: { awakening: false }, settings: { muted: false, shake: 1, quality: 'auto', contrast: false, assistance: false },
+    unlocks: { awakening: false }, expedition:expeditionProgress(), settings: { muted: false, shake: 1, quality: 'auto', contrast: false, assistance: false },
   };
 }
 export function validateSave(raw) {
@@ -20,6 +21,7 @@ export function validateSave(raw) {
   d.pearls = int(raw.pearls);
   d.lastSeed = Number.isFinite(raw.lastSeed) ? raw.lastSeed : null;
   for (const k of Object.keys(d.upg)) d.upg[k] = int(raw.upg?.[k], 0, 5);
+  d.expedition=expeditionProgress(raw.expedition??{},d.upg);
   for (const k of Object.keys(d.levels)) {
     const a = raw.levels?.[k];
     if (!a) continue;
@@ -50,6 +52,7 @@ export function migrate(storage) {
     const v1 = JSON.parse(old);
     d.pearls = int(v1.pearls);
     for (const k of Object.keys(d.upg)) d.upg[k] = int(v1.upg?.[k], 0, 5);
+    d.expedition=expeditionProgress({},d.upg);
     d.stats.runs = int(v1.runs);
     try { storage.setItem(SAVE_KEY, JSON.stringify(d)); storage.removeItem(LEGACY_KEY); } catch { /* Keep the only persistent copy and use migrated data in memory. */ }
   }

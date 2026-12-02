@@ -52,7 +52,7 @@ export const BOSS_TELLS = Object.freeze({
     rush: { notes: [-5, 0, 5], wave: 'sine' }, stars: { notes: [9, 7, 5, 2], wave: 'sine' },
     dark: { notes: [0, -3, -5], wave: 'sine' } },
 });
-export const STEM_LEVELS = Object.freeze({ pad: .25, pulse: .75, tension: .7, deep: .7, boss: .85 });
+export const STEM_LEVELS = Object.freeze({ pad: .25, pulse: .75, tension: .7, deep: .7, boss: .85, frenzy: .96 });
 
 export function modeFor(level = 1) {
   const id = typeof level === 'object' ? (level.level ?? level.id ?? level.index ?? level.pressure ?? 1) : level;

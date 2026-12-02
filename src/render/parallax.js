@@ -17,7 +17,7 @@ export function prepareBackdrops(atlas){
    if(current!==index||deepGrade!==deep){
     current=index;deepGrade=deep;
     // Grade only when entering a layer. Grading the full image every frame allocates large GPU surfaces.
-    ctx.filter=deep?'brightness(.82) contrast(1.25)':'brightness(1.12)';
+    ctx.filter=deep?'brightness(.94) contrast(1.05)':'brightness(1.06)';
     ctx.drawImage(atlas[index],0,0,grade.width,grade.height);ctx.filter='none';
    }
    return grade;

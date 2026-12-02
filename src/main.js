@@ -1,10 +1,17 @@
 import { Game } from './sim/game.js';
 import { EventBus } from './sim/bus.js';
 import { TUNING as T } from './data/tuning.js';
-import { LEVELS } from './data/index.js';
+import { LEVELS, text } from './data/index.js';
 import { Meta } from './ui/meta.js';
 import { Screens } from './ui/screens.js';
 import { Renderer } from './render/renderer.js';
+import bayBackdrop from '../assets/side/sea-charts/site-0.avif';
+import campaignMemories from '../assets/side/sea-charts/atlas-memories.avif';
+import campaignScenery from '../assets/side/sea-charts/atlas-scenery.avif';
+import ferryBackdrop from '../assets/side/sea-charts/site-1.avif';
+import crystalBackdrop from '../assets/side/sea-charts/site-2.avif';
+import magmaBackdrop from '../assets/side/sea-charts/site-3.avif';
+import trenchBackdrop from '../assets/side/sea-charts/site-4.avif';
 import { drawMap } from './render/hud.js';
 import { AudioEngine } from './audio/engine.js';
 const canvas=document.querySelector('#game'),root=document.querySelector('#screens');
@@ -106,8 +113,8 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 async function boot(){
- await renderer.init();audio.setMuted(meta.settings.muted);ready=true;document.querySelector('#loading').textContent='';show('TITLE');requestAnimationFrame(frame);
+ await renderer.init({backdrops:[bayBackdrop,ferryBackdrop,crystalBackdrop,magmaBackdrop,trenchBackdrop],memories:campaignMemories,scenery:campaignScenery});audio.setMuted(meta.settings.muted);ready=true;document.querySelector('#loading').textContent='';show('TITLE');requestAnimationFrame(frame);
 }
 window.addEventListener('pagehide',()=>meta.flush());
 window.__jg2d={game,meta,renderer,audio,screens,metrics,action,get screen(){return mode;},get ready(){return ready;},step:(n,input={})=>{for(let i=0;i<n;i++)game.step(T.sim.step,input);}};
-boot().catch(error=>{console.error(error);document.querySelector('#loading').textContent='鲸宫没能亮灯，请重新打开游戏。';});
+boot().catch(error=>{console.error(error);document.querySelector('#loading').textContent=text('ui.bootFail');});

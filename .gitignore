@@ -9,6 +9,7 @@
 !/assets/side/
 /src/*
 !/src/main.js
+!/src/expedition-main.js
 !/src/data/
 !/src/sim/
 !/src/render/
@@ -19,6 +20,7 @@
 !/tools/browser.cjs
 !/tools/smoke.cjs
 !/tools/perf.cjs
+!/tools/verify-rebuild-v3.cjs
 !/tools/audio-check.cjs
 !/tools/motion-check.cjs
 !/tools/architecture-check.cjs
@@ -29,3 +31,16 @@
 !/tools/browser-replay.cjs
 !/tools/replay-hash.mjs
 !/tools/visual-check.cjs
+!/tools/capture-habitats.cjs
+!/tools/capture-expedition.cjs
+!/tools/capture-home.cjs
+!/tools/check-home-layout.cjs
+!/tools/check-home-layout.cjs
+!/tools/boss-practice.js
+!/tools/sync-practice-art.mjs
+!/tools/whale-textures.mjs
+!/tools/optimize-assets.mjs
+!/tools/pack-v3-movies.py
+!/tools/verify-duel-director.cjs
+!/tools/verify-voyage-log.cjs
+!/tools/verify-rebuild-v3.cjs

@@ -8,8 +8,8 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.css': 'text/css; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon' };
 
-async function openBrowser({ preview = false, out, shots = false, viewport = { width: 1280, height: 720 }, legacy, recordVideo, hardware } = {}) {
-  const entry = preview ? 'dist/v2-preview.html' : 'dist/play.html';
+async function openBrowser({ preview = false, out, shots = false, viewport = { width: 1280, height: 720 }, legacy, recordVideo, hardware, entry: selected } = {}) {
+  const entry = selected ?? (preview ? 'dist/v2-preview.html' : 'dist/play.html');
   if (!fs.existsSync(path.join(project, entry))) throw new Error(`${entry} is missing; run ${preview ? 'node build-v2.mjs' : 'npm run build'} first.`);
   const { chromium } = require(require.resolve('playwright', { paths: [project, path.dirname(project)] }));
   const failures = [], consoleErrors = [], pageErrors = [];

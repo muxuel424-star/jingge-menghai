@@ -1,4 +1,5 @@
 import { MIX, STEM_LEVELS, modeFor } from '../data/audio.js';
+import { FRENZY } from '../data/expedition.js';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -16,6 +17,7 @@ export class MusicSystem {
     this.dropIndex = 0;
     this.silenceUntil = 0;
     this.stopped = false;
+    this.frenzyBeat=0;this.nextFrenzy=0;this.frenzyPlaying=false;
   }
 
   ensure() {
@@ -100,15 +102,19 @@ export class MusicSystem {
       && Math.hypot((enemy.x ?? 9999) - (player.x ?? 0), (enemy.y ?? 9999) - (player.y ?? 0)) < 300);
     const deep = ['DEEP', 'BOSS'].includes(this.state), boss = this.state === 'BOSS';
     const interactive = ['SURFACE', 'DEEP', 'BOSS'].includes(this.state);
+    const frenzy=interactive&&game.exploration&&player.frenzy>0&&!game.boss?.down;
+    const changed=Boolean(frenzy)!==this.frenzyPlaying;
+    if(changed){this.frenzyPlaying=Boolean(frenzy);this.frenzyBeat=0;this.nextFrenzy=now;}
     const enabled = { pad: true, pulse: interactive && moving, tension: interactive && danger, deep, boss };
     const order = ['pad', 'pulse', 'tension', 'deep', 'boss'];
     const highest = Math.max(0, ...order.map((name, index) => enabled[name] ? index : 0));
-    const silent = this.stopped || now < this.silenceUntil;
+    const silent = this.stopped || !frenzy&&now < this.silenceUntil;
     for (let index = 0; index < order.length; index++) {
       const name = order[index];
-      const target = silent || !enabled[name] ? 0 : STEM_LEVELS[name] * (index < highest ? .3 : 1);
-      this.fade(name, target, now);
+      const target = silent || !enabled[name] ? 0 : frenzy ? (name==='pad'?.04:0) : STEM_LEVELS[name] * (index < highest ? .3 : 1);
+      this.fade(name, target, now,changed?.18:undefined);
     }
+    this.fade('frenzy',frenzy&&!silent?STEM_LEVELS.frenzy:0,now,frenzy?.14:.31);
     const ambientTarget = MIX.ambient * (boss ? .5 : 1);
     if (this.ambientTarget !== ambientTarget) {
       this.ambientTarget = ambientTarget;
@@ -123,6 +129,10 @@ export class MusicSystem {
         callback(this[field]); this[field] += gap;
       }
     };
+    if(frenzy){
+      schedule('nextFrenzy',60/FRENZY.bpm/2,time=>this.frenzyStep(time,scale));
+      return;
+    }
     schedule('nextPulse', beat * 2, time => {
       if (moving) this.note('pulse', scale[(this.dropIndex++ * 3) % 5], time, .38, .045, 'triangle');
     });
@@ -139,9 +149,9 @@ export class MusicSystem {
     });
   }
 
-  fade(name, target, now) {
+  fade(name, target, now, seconds) {
     if (this.targets[name] === target) return;
-    const duration = target > (this.targets[name] ?? 0) ? MIX.fadeIn : MIX.fadeOut;
+    const duration = seconds ?? (target > (this.targets[name] ?? 0) ? MIX.fadeIn : MIX.fadeOut);
     for (const node of [this.channels[name].dry, this.channels[name].wet]) {
       node.gain.cancelScheduledValues(now);
       node.gain.setValueAtTime(clamp(node.gain.value, 0, 1), now);
@@ -153,6 +163,20 @@ export class MusicSystem {
   note(stem, frequency, when, duration, volume, wave = 'sine', extra = {}) {
     return this.engine.tone({ frequency, when, duration, volume, wave, wet: .4,
       bus: stem === 'pad' ? 'ambient' : 'music', channel: this.channels[stem], priority: 2, ...extra });
+  }
+
+  frenzyStep(time,scale){
+    const slot=this.frenzyBeat++%16;
+    const n=(frequency,duration,volume,wave,extra={})=>this.note('frenzy',frequency,time,duration,volume,wave,{wet:.08,...extra});
+    if(slot%4===0)n(142,.17,.23,'sine',{end:43,attack:.003});
+    if(slot%4===2)n(1240,.094,.111,'noise',{filter:{frequency:2450,end:430},attack:.002});
+    if(slot%2===1)n(7210,.045,.073,'noise',{filter:{frequency:7100,end:4300},attack:.002});
+    const bass=[0,0,-1,0,3,-1,4,3,0,0,-1,2,1,-1,4,0][slot];
+    if(bass>=0)n(scale[bass]/4,.16,.17,'triangle',{attack:.003});
+    if(slot!==8&&slot!==14){
+      const lead=[0,2,4,2,3,4,2,1,0,4,3,2,1,2,4,3][slot];
+      n(scale[lead]*(slot%4===3?2:1),.11,.079,'square',{filter:{frequency:1860},wet:.23});
+    }
   }
 
   bossStep(time, scale) {

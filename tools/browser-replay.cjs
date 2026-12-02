@@ -13,7 +13,7 @@ async function run() {
   const {replayHash}=await import('./replay-hash.mjs');
   const levels=JSON.parse(readFileSync(join(inputDir,'report.json'),'utf8'));
   mkdirSync(out,{recursive:true});
-  const h=await openBrowser({out,shots:true,recordVideo:record?{dir:out,size:{width:960,height:540}}:undefined});
+  const h=await openBrowser({out,shots:true,entry:arg('--entry',undefined),recordVideo:record?{dir:out,size:{width:960,height:540}}:undefined});
   try {
     await h.context.addInitScript(() => {
       // The test advances simulation and rendering from the recorded input clock.

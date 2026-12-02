@@ -1,9 +1,14 @@
 import { P } from './palette.js';
-import { VIEW, ANIMATION } from '../data/render.js';
-import { text } from '../data/index.js';
+import { VIEW, ANIMATION, ARCADE as A } from '../data/render.js';
+import { text, fmt } from '../data/index.js';
+import { TUNING as T } from '../data/tuning.js';
 import { drawCycle,cell } from './animation.js';
 import { ellipse,poly,fish } from './sprites.js';
-const TAU=Math.PI*2,clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{const t=clamp(v);return t*t*(3-2*t);};
+const TAU=Math.PI*2,UI='"Microsoft YaHei UI","Microsoft YaHei",sans-serif',clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{const t=clamp(v);return t*t*(3-2*t);};
+function banner(c,line,y,size,color,scale=1){
+ c.save();c.translate(VIEW.w/2,y);c.scale(scale,scale);c.textAlign='center';c.font='bold '+size+'px '+UI;
+ c.lineJoin='round';c.lineWidth=A.outline;c.strokeStyle=P.ink;c.strokeText(line,0,0);c.fillStyle=color;c.fillText(line,0,0);c.restore();
+}
 export class Cinematics{
  constructor(bus,canvas){
   this.canvas=canvas;this.failure=null;this.failureAge=0;this.choir=0;this.lastLine=null;this.lastLineTime=0;this.descentLineTime=0;
@@ -21,13 +26,15 @@ export class Cinematics{
  skipDefeat(boss){this.lastLine=text(boss.spec.dialogue.defeat);this.lastLineTime=2;}
  defeatSubtitle(c,boss){
   const t=4-boss.defeatTimer;if(t<.08){c.save();c.globalAlpha=.62;c.fillStyle=P.white;c.fillRect(0,0,VIEW.w,VIEW.h);c.restore();}
+  if(t<A.clearTtl){c.save();c.globalAlpha=Math.min(1,(A.clearTtl-t)*3);banner(c,text('fx.clear'),VIEW.h*.28,46,P.lamp,1+A.pop*Math.max(0,(A.popTime-t)/A.popTime));c.restore();}
   if(t>=(boss.spec.defeat.lineAt??2.2))this.caption(c,text(boss.spec.dialogue.defeat));
  }
  get failureDone(){return this.failure&&this.failureAge>=4;}
  skipFailure(){if(this.failure)this.failureAge=Math.max(this.failureAge,2);}
  caption(c,line,y=VIEW.h-112){
-  c.save();c.font='19px "STKaiti","KaiTi",serif';c.textAlign='center';
-  const w=Math.min(VIEW.w-80,c.measureText(line).width+44);c.fillStyle=P.paper;c.fillRect((VIEW.w-w)/2,y-30,w,46);c.fillStyle=P.ink;c.fillText(line,VIEW.w/2,y);c.restore();
+  c.save();c.font='bold 18px '+UI;c.textAlign='center';
+  const w=Math.min(VIEW.w-80,c.measureText(line).width+48);c.fillStyle=P.ink;c.globalAlpha=.88;c.fillRect((VIEW.w-w)/2,y-30,w,46);
+  c.globalAlpha=1;c.fillStyle=P.seal;c.fillRect((VIEW.w-w)/2,y-30,w,3);c.fillStyle=P.paper;c.fillText(line,VIEW.w/2,y);c.restore();
  }
  counter(c,g,hero){
   const k=g.counterkill;if(!k)return;
@@ -50,6 +57,7 @@ export class Cinematics{
    poly(c,[[-8,-16],[8,-12],[12,15],[-10,19]],i%3===0?P.paper:P.hairShade,P.ink,1.5);c.restore();
   }
   if(t>=.1&&t<.14){c.save();c.globalAlpha=.7;c.fillStyle=P.white;c.fillRect(0,0,VIEW.w,VIEW.h);c.restore();}
+  if(t>=A.evolveAt){const pop=1+A.pop*Math.max(0,(A.popTime-(t-A.evolveAt))/A.popTime);banner(c,fmt('fx.evolve',{tier:T.tiers[p.tier].name}),VIEW.h*.22,38,P.lamp,pop);}
  }
  descent(c,g,hero){
   const t=g.descentTime,progress=ease(t/2),cx=VIEW.w/2,cy=VIEW.h*.45;

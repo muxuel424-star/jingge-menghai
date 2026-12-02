@@ -23,12 +23,13 @@ function topAt(s,x){
  }return y;
 }
 export class Scenery {
- constructor(atlas){this.images=Array.from({length:6},(_,i)=>trimCell(atlas,i));this.cache=new WeakMap();}
+ constructor(atlas){this.images=atlas?Array.from({length:6},(_,i)=>trimCell(atlas,i)):[];this.cache=new WeakMap();}
  plan(scene,theme){
   let plan=this.cache.get(scene);if(plan)return plan;
   plan=[];
   for(let i=0;i<(scene.solids||[]).length;i++){
    const s=scene.solids[i],seed=i*37+theme*113;
+   if(s.material)continue;
    if(s.rx&&s.ry){
     const x=s.x+(hash(seed)-.5)*s.rx*.55;
     plan.push({x,y:topAt(s,x)+10,w:Math.min(250,s.rx*.85),flip:hash(seed+9)>.5?1:-1,angle:0});
@@ -55,6 +56,7 @@ export class Scenery {
   this.cache.set(scene,plan);return plan;
  }
  edges(c,g,cam,time){
+  if(!this.images.length)return;
   const theme=g.level.level-1,image=this.images[theme],deep=g.scene.layer==='deep';
   for(const p of this.plan(g.scene,theme)){
    if(!cam.visible(p.x,p.y-p.w*.5,p.w))continue;
@@ -63,6 +65,7 @@ export class Scenery {
   }
  }
  landmarks(c,g,cam,time){
+  if(!this.images.length)return;
   const pal=g.level.palette,theme=g.level.level-1;
   for(const p of g.scene.landmarks||[]){
    if(!cam.visible(p.x,p.y,390))continue;

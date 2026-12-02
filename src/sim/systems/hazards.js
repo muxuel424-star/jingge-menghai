@@ -65,6 +65,7 @@ function activate(game, h, dt, started) {
   if (LAVA.has(h.kind)) { if (inside(p, h)) game.damagePlayer(h.damage, h.kind, h); return; }
   if (h.kind === 'thermalVent') {
     if (inside(p, h)) {
+      if(game.exploration&&p.buffs?.some(b=>b.key==='heatCore'))p.dash=Math.min(T.player.dashMax,p.dash+dt*32);
       p.vy = T.hazards.ventImpulse; p.y += p.vy * dt;
       if (h.cooldown <= 0) { h.cooldown = T.hazards.ventCd; game.emit('hazard.vent', { x: h.x, y: h.y }); }
     }

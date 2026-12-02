@@ -5,6 +5,7 @@ const { openBrowser } = require('./browser.cjs');
 
 async function runSmoke(args = []) {
   const options = { preview: args.includes('--preview'), shots: args.includes('--shots'),
+    entry: args.find(value => value.startsWith('--entry='))?.slice(8),
     out: args.find(value => value.startsWith('--out='))?.slice(6),
     legacy: { pearls: 137, runs: 12, upg: { belly: 2, fin: 1, fat: 0, echo: 3 } } };
   const harness = await openBrowser(options);
@@ -45,7 +46,9 @@ async function runSmoke(args = []) {
     await page.keyboard.press('Enter'); await waitScreen('PLAY');
     record('brief begins surface', (await state()).state === 'SURFACE');
     const beforeMove = await state();
-    await page.keyboard.down('d'); await page.waitForTimeout(320); await page.keyboard.up('d');
+    await page.keyboard.down('d');
+    try { await page.waitForFunction(x => __jg2d.game.player.x > x + 15, beforeMove.x, { timeout: 3000 }); }
+    finally { await page.keyboard.up('d'); }
     record('real keyboard moves player', (await state()).x > beforeMove.x + 15, { before: beforeMove.x, after: (await state()).x });
     await page.evaluate(()=>{__jg2d.game.player.dash=2;});
     await page.keyboard.down('d');await page.keyboard.down('Shift');

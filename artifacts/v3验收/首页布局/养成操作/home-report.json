@@ -1,0 +1,25 @@
+{
+  "rapid": [
+    {
+      "key": "power",
+      "level": 1,
+      "streak": 1,
+      "max": false
+    },
+    {
+      "key": "bite",
+      "level": 1,
+      "streak": 1,
+      "max": false
+    },
+    {
+      "key": "speed",
+      "level": 1,
+      "streak": 2,
+      "max": false
+    }
+  ],
+  "audio": true,
+  "wallet": 2,
+  "portrait": true
+}

@@ -1,0 +1,19 @@
+{
+  "sha256": "65ef9b2c5ed27fe1520d98171ef12b3f5c61260f0a40d70fc4fa024025962e18",
+  "pre": {
+    "id": "wild-14-2-0",
+    "pop": 1652,
+    "existing": true,
+    "hp": 429
+  },
+  "swamBeforeApproach": 116.2536312500165,
+  "after": {
+    "hp": 402.4,
+    "max": 429,
+    "stillMember": true,
+    "wake": true,
+    "movement": "hunt",
+    "id": "wild-14-2-0"
+  },
+  "pageErrors": []
+}
