@@ -1,0 +1,560 @@
+{
+  "entry": "鲸歌梦海-自由探索.html",
+  "sha256": "0cefccf75d19ec2958a2e6783afc8cd422ef833f0a99c4ec88980267d6e40d54",
+  "browser": "158.0.8127.107",
+  "renderer": "ANGLE (AMD, AMD Radeon (TM) Graphics (0x000015E7) Direct3D11 vs_5_0 ps_5_0, D3D11-31.0.21925.1001)",
+  "graphics": "enabled",
+  "profile": "真实 rAF 间隔；每档独立浏览器上下文；游戏与音频正常运行；首领真实咬击触发阶段阈值。",
+  "devices": [
+    {
+      "device": "1024x640",
+      "css": [
+        1024,
+        640
+      ],
+      "dpr": 1,
+      "readyMs": 1053,
+      "title": {
+        "frames": 180,
+        "ms": 3000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "swim": {
+        "frames": 240,
+        "ms": 4000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "control": "键盘移动和交互键",
+      "swimDistance": 1228,
+      "battle": {
+        "frames": 239,
+        "ms": 4000,
+        "fps": 59.8,
+        "p95ms": 16.8,
+        "transition": {
+          "frames": 79,
+          "ms": 1317,
+          "fps": 60,
+          "p95ms": 17
+        },
+        "phase": 2
+      },
+      "home": [
+        {
+          "label": "五海航程",
+          "x": 27,
+          "y": 130,
+          "w": 164,
+          "h": 209,
+          "outside": false
+        },
+        {
+          "label": "珊瑚潮池潮水一退，银针鱼就挤进珊瑚",
+          "x": 27,
+          "y": 389,
+          "w": 256,
+          "h": 115,
+          "outside": false
+        },
+        {
+          "label": "能力养成\n        距离潮鳍",
+          "x": 607,
+          "y": 124,
+          "w": 389,
+          "h": 287,
+          "outside": false
+        },
+        {
+          "label": "形态\n      \n       ",
+          "x": 27,
+          "y": 499,
+          "w": 563,
+          "h": 93,
+          "outside": false
+        },
+        {
+          "label": "继续航程 · 翡翠浅湾▶",
+          "x": 627,
+          "y": 487,
+          "w": 369,
+          "h": 62,
+          "outside": false
+        }
+      ],
+      "controls": [
+        {
+          "label": "暂停",
+          "x": 974,
+          "y": 44,
+          "w": 38,
+          "h": 30,
+          "outside": false
+        }
+      ],
+      "overflow": {
+        "w": 1024,
+        "h": 640,
+        "scroll": 1024
+      },
+      "errors": []
+    },
+    {
+      "device": "1280x720",
+      "css": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "readyMs": 838,
+      "title": {
+        "frames": 180,
+        "ms": 3000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "swim": {
+        "frames": 240,
+        "ms": 4000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "control": "键盘移动和交互键",
+      "swimDistance": 1223,
+      "battle": {
+        "frames": 240,
+        "ms": 4001,
+        "fps": 60,
+        "p95ms": 16.8,
+        "transition": {
+          "frames": 79,
+          "ms": 1317,
+          "fps": 60,
+          "p95ms": 17.1
+        },
+        "phase": 2
+      },
+      "home": [
+        {
+          "label": "五海航程",
+          "x": 33,
+          "y": 122,
+          "w": 205,
+          "h": 259,
+          "outside": false
+        },
+        {
+          "label": "珊瑚潮池潮水一退，银针鱼就挤进珊瑚",
+          "x": 33,
+          "y": 446,
+          "w": 320,
+          "h": 94,
+          "outside": false
+        },
+        {
+          "label": "能力养成\n        距离潮鳍",
+          "x": 758,
+          "y": 115,
+          "w": 486,
+          "h": 353,
+          "outside": false
+        },
+        {
+          "label": "形态\n      \n       ",
+          "x": 33,
+          "y": 588,
+          "w": 704,
+          "h": 112,
+          "outside": false
+        },
+        {
+          "label": "继续航程 · 翡翠浅湾▶",
+          "x": 783,
+          "y": 579,
+          "w": 461,
+          "h": 77,
+          "outside": false
+        }
+      ],
+      "controls": [
+        {
+          "label": "暂停",
+          "x": 1230,
+          "y": 12,
+          "w": 38,
+          "h": 30,
+          "outside": false
+        }
+      ],
+      "overflow": {
+        "w": 1280,
+        "h": 720,
+        "scroll": 1280
+      },
+      "errors": []
+    },
+    {
+      "device": "1920x1080",
+      "css": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "readyMs": 732,
+      "title": {
+        "frames": 180,
+        "ms": 3000,
+        "fps": 60,
+        "p95ms": 17.3
+      },
+      "swim": {
+        "frames": 239,
+        "ms": 4000,
+        "fps": 59.8,
+        "p95ms": 16.8
+      },
+      "control": "键盘移动和交互键",
+      "swimDistance": 1218,
+      "battle": {
+        "frames": 220,
+        "ms": 4000,
+        "fps": 55,
+        "p95ms": 16.8,
+        "transition": {
+          "frames": 78,
+          "ms": 1300,
+          "fps": 60,
+          "p95ms": 16.8
+        },
+        "phase": 2
+      },
+      "home": [
+        {
+          "label": "五海航程",
+          "x": 50,
+          "y": 184,
+          "w": 307,
+          "h": 346,
+          "outside": false
+        },
+        {
+          "label": "珊瑚潮池潮水一退，银针鱼就挤进珊瑚",
+          "x": 50,
+          "y": 670,
+          "w": 480,
+          "h": 133,
+          "outside": false
+        },
+        {
+          "label": "能力养成\n        距离潮鳍",
+          "x": 1138,
+          "y": 173,
+          "w": 730,
+          "h": 521,
+          "outside": false
+        },
+        {
+          "label": "形态\n      \n       ",
+          "x": 50,
+          "y": 898,
+          "w": 1056,
+          "h": 152,
+          "outside": false
+        },
+        {
+          "label": "继续航程 · 翡翠浅湾▶",
+          "x": 1175,
+          "y": 876,
+          "w": 691,
+          "h": 116,
+          "outside": false
+        }
+      ],
+      "controls": [
+        {
+          "label": "暂停",
+          "x": 1870,
+          "y": 12,
+          "w": 38,
+          "h": 30,
+          "outside": false
+        }
+      ],
+      "overflow": {
+        "w": 1920,
+        "h": 1080,
+        "scroll": 1920
+      },
+      "errors": []
+    },
+    {
+      "device": "390x844",
+      "css": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "readyMs": 947,
+      "title": {
+        "frames": 180,
+        "ms": 3000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "swim": {
+        "frames": 239,
+        "ms": 4000,
+        "fps": 59.7,
+        "p95ms": 16.8
+      },
+      "control": "触屏摇杆和交互键",
+      "swimDistance": 1258,
+      "battle": {
+        "frames": 240,
+        "ms": 4000,
+        "fps": 60,
+        "p95ms": 16.8,
+        "transition": {
+          "frames": 78,
+          "ms": 1300,
+          "fps": 60,
+          "p95ms": 16.8
+        },
+        "phase": 2
+      },
+      "home": [
+        {
+          "label": "五海航程",
+          "x": 10,
+          "y": 50,
+          "w": 64,
+          "h": 372,
+          "outside": false
+        },
+        {
+          "label": "珊瑚潮池潮水一退，银针鱼就挤进珊瑚",
+          "x": 82,
+          "y": 348,
+          "w": 298,
+          "h": 74,
+          "outside": false
+        },
+        {
+          "label": "能力养成\n        距离潮鳍",
+          "x": 10,
+          "y": 428,
+          "w": 370,
+          "h": 236,
+          "outside": false
+        },
+        {
+          "label": "形态\n      \n       ",
+          "x": 10,
+          "y": 670,
+          "w": 370,
+          "h": 97,
+          "outside": false
+        },
+        {
+          "label": "继续航程 · 翡翠浅湾▶",
+          "x": 10,
+          "y": 773,
+          "w": 370,
+          "h": 42,
+          "outside": false
+        }
+      ],
+      "controls": [
+        {
+          "label": "冲刺",
+          "x": 270,
+          "y": 696,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "咬击",
+          "x": 325,
+          "y": 691,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "瞬发鲸歌",
+          "x": 270,
+          "y": 749,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "形态技能",
+          "x": 325,
+          "y": 749,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "互动",
+          "x": 225,
+          "y": 747,
+          "w": 40,
+          "h": 40,
+          "outside": false
+        },
+        {
+          "label": "暂停",
+          "x": 340,
+          "y": 275,
+          "w": 38,
+          "h": 30,
+          "outside": false
+        }
+      ],
+      "overflow": {
+        "w": 390,
+        "h": 844,
+        "scroll": 390
+      },
+      "errors": []
+    },
+    {
+      "device": "375x667",
+      "css": [
+        375,
+        667
+      ],
+      "dpr": 2,
+      "readyMs": 846,
+      "title": {
+        "frames": 180,
+        "ms": 3000,
+        "fps": 60,
+        "p95ms": 16.8
+      },
+      "swim": {
+        "frames": 237,
+        "ms": 4000,
+        "fps": 59.3,
+        "p95ms": 16.8
+      },
+      "control": "触屏摇杆和交互键",
+      "swimDistance": 1252,
+      "battle": {
+        "frames": 240,
+        "ms": 4000,
+        "fps": 60,
+        "p95ms": 16.8,
+        "transition": {
+          "frames": 79,
+          "ms": 1317,
+          "fps": 60,
+          "p95ms": 16.9
+        },
+        "phase": 2
+      },
+      "home": [
+        {
+          "label": "五海航程",
+          "x": 10,
+          "y": 50,
+          "w": 64,
+          "h": 195,
+          "outside": false
+        },
+        {
+          "label": "珊瑚潮池潮水一退，银针鱼就挤进珊瑚",
+          "x": 82,
+          "y": 166,
+          "w": 283,
+          "h": 79,
+          "outside": false
+        },
+        {
+          "label": "能力养成\n        距离潮鳍",
+          "x": 10,
+          "y": 251,
+          "w": 355,
+          "h": 236,
+          "outside": false
+        },
+        {
+          "label": "形态\n      \n       ",
+          "x": 10,
+          "y": 493,
+          "w": 355,
+          "h": 97,
+          "outside": false
+        },
+        {
+          "label": "继续航程 · 翡翠浅湾▶",
+          "x": 10,
+          "y": 596,
+          "w": 355,
+          "h": 42,
+          "outside": false
+        }
+      ],
+      "controls": [
+        {
+          "label": "冲刺",
+          "x": 255,
+          "y": 530,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "咬击",
+          "x": 310,
+          "y": 525,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "瞬发鲸歌",
+          "x": 255,
+          "y": 583,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "形态技能",
+          "x": 310,
+          "y": 583,
+          "w": 44,
+          "h": 44,
+          "outside": false
+        },
+        {
+          "label": "互动",
+          "x": 210,
+          "y": 581,
+          "w": 40,
+          "h": 40,
+          "outside": false
+        },
+        {
+          "label": "暂停",
+          "x": 325,
+          "y": 199,
+          "w": 38,
+          "h": 30,
+          "outside": false
+        }
+      ],
+      "overflow": {
+        "w": 375,
+        "h": 667,
+        "scroll": 375
+      },
+      "errors": []
+    }
+  ]
+}

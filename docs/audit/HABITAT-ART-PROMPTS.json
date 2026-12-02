@@ -1,0 +1,89 @@
+{
+  "generator": "built-in imagegen",
+  "sources": [
+    {
+      "atlas": "wild-reef",
+      "frames": [
+        "dust",
+        "needle",
+        "ribbon",
+        "lanternShrimp",
+        "horse",
+        "kelpCrab"
+      ],
+      "prompt": "Use case: stylized-concept. Production sprite ATLAS for an illustrated Japanese 2D underwater action game. Draw exactly six separate full-body marine creature game sprites in an exact 3-column by 2-row grid with each frame evenly spaced, one creature per cell. All swimmers face RIGHT; keep entire extremities inside the cell, generous empty gutters. Accurate marine anatomy simplified into crisp readable shapes, subtle painterly cel shading with elegant ink contour and layered dark navy shadows, restrained highlights, jewel-like but not neon. Distinct natural expressions, small eyes, no humanoid features, no thick sticker border. Optically clear at 24–130px gameplay scale. True transparent background on the entire canvas including gutters. No bubbles, effects, floor, background, text, frames, labels or guides. Top row left to right: one small teardrop-shaped luminous cream plankton organism with delicate tiny trailing cilia; one slender silver needlefish with a blade-like head, crescent tail and blue reflective stripe; one elegant long eel-like ribbon fish, purple maroon body, pink ruffled dorsal ribbon. Bottom row left to right: one translucent rust-amber lantern shrimp with curled abdomen, fine antennae and gold luminous abdomen; one coral orange seahorse in accurate upright side view, curled tail, crenellated bony back and small jade fins; one dark jade reef crab with asymmetric pale ivory pincers, low rounded rocky carapace and complete legs."
+    },
+    {
+      "atlas": "wild-shelf",
+      "frames": [
+        "reefPuffer",
+        "comb",
+        "ghost",
+        "armouredClam",
+        "snout",
+        "glassEel"
+      ],
+      "prompt": "Use case: stylized-concept. Production sprite ATLAS for an illustrated Japanese 2D underwater action game. Draw exactly six separate full-body marine creature game sprites in an exact 3-column by 2-row grid with each frame evenly spaced, one creature per cell. All swimmers face RIGHT; keep entire extremities inside the cell, generous empty gutters. Accurate marine anatomy simplified into crisp readable shapes, subtle painterly cel shading with elegant ink contour and layered dark navy shadows, restrained highlights, jewel-like but not neon. Distinct natural expressions, small eyes, no humanoid features, no thick sticker border. Optically clear at 24–130px gameplay scale. True transparent background on the entire canvas including gutters. No bubbles, effects, floor, background, text, frames, labels or guides. Top row left to right: one honey and ivory inflated pufferfish with real tapered protective spines and little fins; one glowing violet comb jelly with delicate long dangling pink comb filaments, jelly anatomy, bell top; one blue translucent ghost fish with oversized swept wing-fins like a sail and a fine tail. Bottom row left to right: one heavy ridged dark grey clam shell with partly open insides and a subtle pale blue hinge, viewed from the side; one blue-silver longnose barracuda with long jaw and thin crescent tail, predatory streamlined form; one jade green glass eel in a flowing S pose with a clearly defined elongated head and thin white back rim."
+    },
+    {
+      "atlas": "wild-predators",
+      "frames": [
+        "inkOctopus",
+        "chimneyCrab",
+        "dart",
+        "sapphire",
+        "shellTurtle",
+        "bellSquid"
+      ],
+      "prompt": "Use case: stylized-concept. Production sprite ATLAS for an illustrated Japanese 2D underwater action game. Draw exactly six separate full-body marine creature game sprites in an exact 3-column by 2-row grid with each frame evenly spaced, one creature per cell. All swimmers face RIGHT; keep entire extremities inside the cell, generous empty gutters. Accurate marine anatomy simplified into crisp readable shapes, subtle painterly cel shading with elegant ink contour and layered dark navy shadows, restrained highlights, jewel-like but not neon. Distinct natural expressions, small eyes, no humanoid features, no thick sticker border. Optically clear at 24–130px gameplay scale. True transparent background on the entire canvas including gutters. No bubbles, effects, floor, background, text, frames, labels or guides. Top row left to right: one lilac octopus with soft bell head and several elegant curling distinct arms, no detached ink clouds; one low brick-red vent crab with vivid copper claw tips and soot-stained ridged shell; one midnight purple predatory fish with slender long beak and streaks of cyan lighting confined to its lateral fins. Bottom row left to right: one pale porcelain blue stingray in three-quarter side view, flowing broad diamond wings and a whippy tail, dark blue china motifs; one sea turtle with realistic moss green hexagonal shell plates, distinct front flipper and proud head; one warm bronze and cream squid with a clear pointed mantle, striped fins and narrow gold-tipped tentacles trailing to the left."
+    },
+    {
+      "atlas": "wild-giants",
+      "frames": [
+        "porcelainShark",
+        "smelt",
+        "jadeDolphin",
+        "veilRay",
+        "archiveWhale",
+        "riftSquid"
+      ],
+      "prompt": "Use case: stylized-concept. Production sprite ATLAS for an illustrated Japanese 2D underwater action game. Draw exactly six separate full-body marine creature game sprites in an exact 3-column by 2-row grid with each frame evenly spaced, one creature per cell. All swimmers face RIGHT; keep entire extremities inside the cell, generous empty gutters. Accurate marine anatomy simplified into crisp readable shapes, subtle painterly cel shading with elegant ink contour and layered dark navy shadows, restrained highlights, jewel-like but not neon. Distinct natural expressions, small eyes, no humanoid features, no thick sticker border. Optically clear at 24–130px gameplay scale. True transparent background on the entire canvas including gutters. No bubbles, effects, floor, background, text, frames, labels or guides. Top row left to right: one dark blue shark with naturally angular fin silhouette, pale porcelain patterned back and ivory belly; one crimson and dark grey thermal vent shark with hooked dorsal fin, copper markings and deep red undersides; one emerald teal dolphin with a clear short snout and playful swept flippers, illuminated seafoam back. Bottom row left to right: one large lamplit purple manta ray in profile-3/4 side view with long silk-like trailing wings, silvery purple edge, whip tail; one noble warm grey bowhead whale with yellow-ivory bone-like markings, clear tail and weighty rounded body, not a skeleton; one large midnight-blue colossal squid with bioluminescent cyan tips and long hooked arms trailing back, intimidating clean silhouette."
+    },
+    {
+      "atlas": "habitat-flora",
+      "frames": [
+        "garden",
+        "kelp",
+        "cavern",
+        "wreck",
+        "trench",
+        "bridge"
+      ],
+      "prompt": "Use case: stylized-concept. Produce a production transparent prop atlas to extend this input atlas, which is a style reference only. Exact 3 columns and 2 rows, six clearly separate underwater plants or small flora-covered rock clusters, grounded along each cell's bottom, generous transparent margins. Top row: branching mint and dusky salmon coral with tiny fan coral below; tall green kelp forest fronds rising from a little dark rock; slender violet crystal cluster surrounded by bioluminescent sea fan. Bottom row: small barnacle-encrusted deep blue driftwood prongs and moss; black basalt thermal snails and a few orange tube worms; large pale ivory anemones and brass kelp growing on bone rubble. Painted details and sharp cel-shaded edge planes, subtle salt texture. True alpha, no background, no water caustic effects, no bubble clouds, no text, no touching cells."
+    },
+    {
+      "atlas": "habitat-structures",
+      "frames": [
+        "garden",
+        "kelp",
+        "cavern",
+        "wreck",
+        "trench",
+        "bridge"
+      ],
+      "prompt": "Use case: stylized-concept. Transparent large underwater landmarks atlas for a side-scrolling anime game. Input atlas is lighting and line-work style reference only. Exact 3-column 2-row regular grid, six different independently isolated full scenery cutouts, each with wide clear transparent gutters. Top row: broad turquoise coral terraces with tunnels and sculpted limestone folds; towering green kelp grove draped over a worn submerged arch; layered dark mauve crystalline cavern arch with amethyst faces and a truly transparent opening. Bottom row: sunken dark blue junk stern and ragged timber ribs with scattered porcelain shards, readable as one broken hull; black basalt spires forming a rugged abyss wall with amber tube worms and tiny fissures; wide ceremonial whale-bone arch with elongated stone piers, sparse golden sea plants. Refined hand painted production game illustration with deep sea ambient lighting, ink outlines, rich texture and matte cells. No opaque water gradients behind objects, no painted checkerboard, no gradients where transparency is expected, no text, no labels, no bloom, no characters. Objects fully inside their slots."
+    },
+    {
+      "atlas": "wild-established",
+      "frames": [
+        "dreamfish",
+        "tapir",
+        "guard",
+        "guardOpen",
+        "abyss",
+        "royalSoft"
+      ],
+      "prompt": "Use case: stylized-concept. Transparent gameplay sprite atlas for a Japanese 2D underwater fantasy action game. Exactly six separate readable full body fantasy marine animal sprites in a 3-column 2-row uniform grid. Generous clear empty gutters; never overlap or crop. All face RIGHT, clean marine side profiles. Top row from left: one graceful luminous mint dream fish with a pale organic crescent tail (no light aura); one gentle underwater tapir with cream body, dark blue saddle patches, short proboscis and aquatic hind fins; one submerged coral clam guardian with branch-shaped pink and blue coral armor, hinged jaws CLOSED. Bottom row: the exact SAME coral clam guardian shown with jaws OPEN wide over dark empty mouth; one hefty abyssal anglerfish with developed jaw, tiny amber lure, navy violet fins and accurately recognizable angler features; one recovering warm red armored royal reef fish with broken shell plates and beige fleshy flanks, flowing crown-like fins. Refined hand painted cel-shaded animal sprites with ink outlines, controlled deep blue shadows, crisp organic fins, restrained jewelry-like accents. Transparent alpha background everywhere, no solid backdrop, no text, no letters, no labels, no effects, no floor, no scenery."
+    }
+  ]
+}

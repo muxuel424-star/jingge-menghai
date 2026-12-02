@@ -19,7 +19,12 @@ function oval(c,x,y,rx,ry,color,stroke=null,width=1.5) {
 }
 export function traceSolid(c,s) {
  c.beginPath();
- if(s.points?.length){c.moveTo(s.points[0].x,s.points[0].y);for(let i=1;i<s.points.length;i++)c.lineTo(s.points[i].x,s.points[i].y);c.closePath();}
+ if(s.points?.length){
+  for(const ring of [s.points,...s.holes??[]]){
+   if(!ring.length)continue;
+   c.moveTo(ring[0].x,ring[0].y);for(let i=1;i<ring.length;i++)c.lineTo(ring[i].x,ring[i].y);c.closePath();
+  }
+ }
  else c.ellipse(s.x,s.y,s.rx||s.w/2||70,s.ry||s.h/2||40,0,0,TAU);
 }
 /** View-only metadata: the simulation's boundary is never rewritten or rounded. */

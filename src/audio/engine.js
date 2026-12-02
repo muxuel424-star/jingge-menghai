@@ -1,17 +1,22 @@
 import { MIX, modeFor, quantize } from '../data/audio.js';
 import { SoundEffects } from './sfx.js';
 import { MusicSystem } from './music.js';
+import {biomeAmbience,coastCue} from './biome.js';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
 /** Browser adapter. The simulation only emits descriptive events. */
 export class AudioEngine {
-  constructor({ bus, context, muted = false } = {}) {
+  constructor({ bus, context, muted = false, samples = {} } = {}) {
     this.context = context;
     this.ctx = null;
     this.muted = muted;
     this.level = 1;
     this.voices = new Set();
+    this.sampleURLs = samples;
+    this.samples = new Map();
+    this.stats = { created: 0, ended: 0, peakVoices: 0, peakIssued: 0, dropped: 0,
+      activeNodes: 0, peakNodes: 0, createdNodes: 0, releasedNodes: 0 };
     this.issued = 0;
     this.listener = { x: 0, y: 0, width: 960 };
     this.unsubscribers = [];
@@ -67,6 +72,13 @@ export class AudioEngine {
       this.noiseBuffer = this.makeBuffer(MIX.noiseDuration);
       globalThis.document?.addEventListener('visibilitychange', this.visibility);
       if (!ctx.startRendering) await ctx.resume?.().catch?.(() => {});
+      await Promise.allSettled(Object.entries(this.sampleURLs).map(async ([key, url]) => {
+        const bytes = url.startsWith('data:')
+          ? Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), char => char.charCodeAt(0)).buffer
+          : await (await fetch(url)).arrayBuffer();
+        const buffer = await ctx.decodeAudioData(bytes);
+        if (this.ctx === ctx) this.samples.set(key, buffer);
+      }));
       return true;
     } catch {
       this.ctx = null;
@@ -100,6 +112,7 @@ export class AudioEngine {
     if (!this.ctx || (this.ctx.state === 'suspended' && !this.ctx.startRendering) || this.userSuspended) return;
     this.sfx.flush();
     this.music.update(game);
+    biomeAmbience(this,game);
   }
 
   event(name, data = {}) {
@@ -108,6 +121,7 @@ export class AudioEngine {
     if (name === 'state.change') this.music.stateChange(data.to);
     if (name === 'boss.phase') this.music.phaseChange(data.phase);
     if (name === 'boss.down') this.music.stop();
+    if(name.startsWith('biome.')||name.startsWith('surface.'))coastCue(this,name,data);
     if (name === 'hurt') this.duck('music', .6, .4);
     if (name === 'song.release' && data.quality?.toLowerCase() === 'perfect') this.duck('sfx', .7, .6);
     this.sfx.event(name, data);
@@ -133,22 +147,32 @@ export class AudioEngine {
   /** Every source is counted and routed through one of the four buses. */
   tone({ frequency, end, wave = 'sine', duration = .22, volume = .1, delay = 0,
     when = this.ctx?.currentTime ?? 0, wet = .2, bus, pan = 0, filter, attack = MIX.attack,
-    detune = 0, vibrato = 0, priority = 1, channel, sustain = false, tonalLevel = this.level } = {}) {
-    if (!this.ctx || volume <= 0 || this.issued >= MIX.voicesPerFrame) return null;
+    detune = 0, vibrato = 0, priority = 1, channel, sustain = false, tonalLevel = this.level,
+    sample, rate = 1 } = {}) {
+    if (!this.ctx || volume <= 0) return null;
+    const recording = sample ? this.samples.get(sample) : null;
+    if (sample && !recording) return null;
+    if (recording) duration = recording.duration / rate;
+    if (this.issued >= MIX.voicesPerFrame) { this.stats.dropped++; return null; }
     if (this.voices.size >= MIX.voices) {
       const expendable = [...this.voices].find(voice => voice.priority < priority);
       expendable?.stop();
       // A fading voice still exists until onended: never briefly create #57.
-      return null;
+      this.stats.dropped++; return null;
     }
     this.issued++;
+    this.stats.created++;
+    this.stats.peakIssued = Math.max(this.stats.peakIssued, this.issued);
     const ctx = this.ctx, start = Math.max(ctx.currentTime, when + delay);
     const stop = start + duration;
-    const noisy = wave === 'noise';
-    const source = noisy ? ctx.createBufferSource() : ctx.createOscillator();
+    const noisy = !recording && wave === 'noise';
+    const source = recording || noisy ? ctx.createBufferSource() : ctx.createOscillator();
     const nodes = [source], gain = ctx.createGain();
     nodes.push(gain);
-    if (noisy) {
+    if (recording) {
+      source.buffer = recording;
+      source.playbackRate.setValueAtTime(rate, start);
+    } else if (noisy) {
       source.buffer = this.noiseBuffer;
       source.loop = true;
     } else {
@@ -176,7 +200,8 @@ export class AudioEngine {
     last.connect(gain);
     gain.gain.setValueAtTime(MIX.floor, start);
     gain.gain.linearRampToValueAtTime(volume, start + Math.min(attack, duration / 3));
-    if (sustain) gain.gain.setValueAtTime(volume, Math.max(start + attack, stop - .15));
+    if (recording) gain.gain.setValueAtTime(volume, Math.max(start + Math.min(attack, duration / 3), stop - .018));
+    else if (sustain) gain.gain.setValueAtTime(volume, Math.max(start + attack, stop - .15));
     gain.gain.exponentialRampToValueAtTime(MIX.floor, stop);
     let dry = gain;
     if (ctx.createStereoPanner) {
@@ -190,7 +215,7 @@ export class AudioEngine {
       dry.connect(send).connect(channel?.wet ?? this.sends[route] ?? this.sends.sfx); nodes.push(send);
     }
     let lfo;
-    if (vibrato && !noisy) {
+    if (vibrato && !recording && !noisy) {
       lfo = ctx.createOscillator(); lfo.frequency.value = 5.2;
       const amount = ctx.createGain(); amount.gain.value = vibrato;
       lfo.connect(amount).connect(source.detune); lfo.start(start); lfo.stop(stop);
@@ -203,9 +228,14 @@ export class AudioEngine {
       try { source.stop(now + MIX.release); lfo?.stop(now + MIX.release); } catch {}
     } };
     this.voices.add(voice);
+    this.stats.activeNodes += nodes.length; this.stats.createdNodes += nodes.length;
+    this.stats.peakNodes = Math.max(this.stats.peakNodes, this.stats.activeNodes);
+    this.stats.peakVoices = Math.max(this.stats.peakVoices, this.voices.size);
     source.onended = () => {
       for (const node of nodes) node.disconnect();
       this.voices.delete(voice);
+      this.stats.ended++;
+      this.stats.activeNodes -= nodes.length; this.stats.releasedNodes += nodes.length;
     };
     source.start(start);
     source.stop(stop + MIX.release);
@@ -231,6 +261,8 @@ export class AudioEngine {
     this.music.destroy();
     for (const voice of this.voices) voice.stop();
     this.sfx.pending = [];
+    this.sfx.resetMealQueue();
+    this.samples.clear();
     for (const off of this.unsubscribers) off();
     globalThis.document?.removeEventListener('visibilitychange', this.visibility);
     const closing = this.ctx?.close?.();

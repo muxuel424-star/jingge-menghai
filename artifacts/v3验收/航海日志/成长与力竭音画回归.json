@@ -1,0 +1,40 @@
+{
+  "growth": true,
+  "deathCue": true,
+  "celebration": false,
+  "before": 0.8707264602465702,
+  "during": {
+    "scale": 0.7830806363581803,
+    "elapsed": 0.36666666666666664,
+    "worldRate": 0.19250000000000003
+  },
+  "finalEvent": "DEVOURED",
+  "layers": {
+    "growth": [
+      "goldChime",
+      "sine",
+      "sine",
+      "sine",
+      "sine",
+      "sine",
+      "sine",
+      "sine",
+      "sine"
+    ],
+    "death": [
+      "hurt",
+      "impact",
+      "sine",
+      "noise",
+      "triangle",
+      "sine",
+      "sine"
+    ]
+  },
+  "maxRms": {
+    "growth": 0.06107359436372333,
+    "death": 0.08492600462297792
+  },
+  "canHear": "running",
+  "killer": "银针鱼"
+}

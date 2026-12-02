@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>五海生态实机采样</title><style>body{background:#071d27;color:#dbeaec;font:16px/1.55 system-ui,sans-serif;max-width:1060px;margin:32px auto;padding:0 18px}h1{font-size:30px}section{display:flex;align-items:center;gap:18px;flex-wrap:wrap}h2{font-size:18px}audio{width:min(430px,98%)}img{width:100%;border-radius:8px}a{color:#91e7ce}button{font:inherit;padding:6px 14px;border:1px solid #78b4ab;border-radius:6px;background:#123b43;color:#e5fff4;cursor:pointer}.listen-controls{margin:20px 0 10px}</style><h1>五海生态实机采样</h1><p>每片海记录 60 秒游戏混音。在同一浏览器里调用自由探索的正式模拟器与画布，定点观察规则和事件。为抓到完整事件，起始时钟设在事件前 38 秒，采样过程补充生命、饱食与氧气。</p><img src="五海规则实机对照.jpg" alt="五海规则与生态事件的游戏画面"><div class="listen-controls"><button id="shuffle" type="button">随机盲听五海</button> <button id="reveal" type="button" hidden>揭晓海域</button></div><div id="tracks"><section><h2>翡翠浅湾</h2><audio controls preload="none" src="翡翠浅湾-环境实录.webm"></audio></section><section><h2>沉船古渡</h2><audio controls preload="none" src="沉船古渡-环境实录.webm"></audio></section><section><h2>幽影晶海</h2><audio controls preload="none" src="幽影晶海-环境实录.webm"></audio></section><section><h2>玄墨熔渊</h2><audio controls preload="none" src="玄墨熔渊-环境实录.webm"></audio></section><section><h2>远灯海沟</h2><audio controls preload="none" src="远灯海沟-环境实录.webm"></audio></section></div><h2>浅湾海岸潮位</h2><p>镜头、玩家与岛屿处于相同位置。游戏时钟 4 秒和 49 秒时，远处海面相差约 288 个世界单位。退潮可见沙脊与潮池，近岸游动、跃水和船体碰撞仍以原水线计算。</p><p><a href="浅湾-涨潮.jpg">查看涨潮画面</a> · <a href="浅湾-落潮.jpg">查看落潮画面</a></p><p><a href="生态航行采样.json">查看模拟时长、事件和环境音记录</a></p><script>
+const tracks=document.querySelector('#tracks');
+const performances=Array.from(tracks.children).map(row=>({row,title:row.querySelector('h2').textContent}));
+document.querySelector('#shuffle').onclick=()=>{
+  const order=performances.slice();
+  for(let i=order.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  order.forEach(({row},i)=>{
+    const audio=row.querySelector('audio');
+    audio.pause();audio.currentTime=0;
+    row.querySelector('h2').textContent='海域 '+(i+1);
+    tracks.append(row);
+  });
+  document.querySelector('#reveal').hidden=false;
+};
+document.querySelector('#reveal').onclick=()=>{
+  performances.forEach(({row,title})=>row.querySelector('h2').textContent=title);
+  document.querySelector('#reveal').hidden=true;
+};
+</script></html>

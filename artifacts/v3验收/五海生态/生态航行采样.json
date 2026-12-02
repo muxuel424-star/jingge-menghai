@@ -1,0 +1,486 @@
+[
+  {
+    "sea": "翡翠浅湾",
+    "errors": [],
+    "events": [
+      "biome.event coralSpawn"
+    ],
+    "conditions": [
+      "ebb",
+      "coralSpawn"
+    ],
+    "notes": [
+      196,
+      392,
+      494,
+      588,
+      659,
+      741
+    ],
+    "trace": [
+      {
+        "s": 0,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 5,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 10,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 15,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 20,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 25,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 30,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 35,
+        "event": "",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 40,
+        "event": "coralSpawn",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 45,
+        "event": "coralSpawn",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 50,
+        "event": "coralSpawn",
+        "rule": "潮汐",
+        "oxygen": 90
+      },
+      {
+        "s": 55,
+        "event": "coralSpawn",
+        "rule": "潮汐",
+        "oxygen": 90
+      }
+    ],
+    "simulated": 60,
+    "audioSeconds": 60.03
+  },
+  {
+    "sea": "沉船古渡",
+    "errors": [],
+    "events": [
+      "terrain.break",
+      "biome.event deckFall"
+    ],
+    "conditions": [
+      "cone",
+      "deckFall"
+    ],
+    "notes": [
+      65,
+      131,
+      196,
+      220,
+      294
+    ],
+    "trace": [
+      {
+        "s": 0,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 5,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 10,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 15,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 20,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 25,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 30,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 35,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 40,
+        "event": "deckFall",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 45,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 50,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      },
+      {
+        "s": 55,
+        "event": "",
+        "rule": "船舱视锥",
+        "oxygen": 90
+      }
+    ],
+    "simulated": 60,
+    "audioSeconds": 60.02
+  },
+  {
+    "sea": "幽影晶海",
+    "errors": [],
+    "events": [
+      "biome.event resonance"
+    ],
+    "conditions": [
+      "reflection",
+      "resonance"
+    ],
+    "notes": [
+      131,
+      262,
+      523,
+      659,
+      741,
+      785,
+      988,
+      989
+    ],
+    "trace": [
+      {
+        "s": 0,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 5,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 10,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 15,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 20,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 25,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 30,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 35,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 40,
+        "event": "resonance",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 45,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 50,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      },
+      {
+        "s": 55,
+        "event": "",
+        "rule": "晶洞折射",
+        "oxygen": 90
+      }
+    ],
+    "simulated": 60,
+    "audioSeconds": 60.03
+  },
+  {
+    "sea": "玄墨熔渊",
+    "errors": [],
+    "events": [
+      "terrain.break",
+      "biome.event quake"
+    ],
+    "conditions": [
+      "heat",
+      "quake"
+    ],
+    "notes": [
+      28,
+      55,
+      65,
+      82,
+      83,
+      87,
+      110,
+      117,
+      124
+    ],
+    "trace": [
+      {
+        "s": 0,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 5,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 10,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 15,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 20,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 25,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 30,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 35,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 40,
+        "event": "quake",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 45,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 50,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      },
+      {
+        "s": 55,
+        "event": "",
+        "rule": "热压",
+        "oxygen": 90
+      }
+    ],
+    "simulated": 60,
+    "audioSeconds": 60.03
+  },
+  {
+    "sea": "远灯海沟",
+    "errors": [],
+    "events": [
+      "biome.sonar",
+      "biome.event migration"
+    ],
+    "conditions": [
+      "dark",
+      "sonar",
+      "migration"
+    ],
+    "notes": [
+      37,
+      73,
+      98,
+      110,
+      123,
+      147,
+      165
+    ],
+    "trace": [
+      {
+        "s": 0,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 5,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 10,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 15,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 20,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 25,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 30,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 35,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 40,
+        "event": "migration",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 45,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 50,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      },
+      {
+        "s": 55,
+        "event": "",
+        "rule": "黑暗声呐",
+        "oxygen": 90
+      }
+    ],
+    "simulated": 60,
+    "audioSeconds": 60.02
+  }
+]

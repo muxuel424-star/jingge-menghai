@@ -1,4 +1,4 @@
-export { DIALOGUE, text } from './dialogue.js';
+export { DIALOGUE, text, fmt } from './dialogue.js';
 export { SPECIES, SPECIES_LIST } from './species.js';
 export { ITEMS, ITEM_RULES, UPGRADES, MELODIES, MISSIONS } from './items.js';
 export { BOSS_RULES } from './bosses/shared.js';

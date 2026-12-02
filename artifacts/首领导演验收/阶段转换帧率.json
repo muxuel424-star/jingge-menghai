@@ -1,0 +1,43 @@
+{
+  "rooms": [
+    {
+      "room": 0,
+      "frames": 67,
+      "fps": 59.12,
+      "p95DrawMs": 58.9
+    },
+    {
+      "room": 1,
+      "frames": 70,
+      "fps": 60,
+      "p95DrawMs": 3.6
+    },
+    {
+      "room": 2,
+      "frames": 70,
+      "fps": 60,
+      "p95DrawMs": 3.1
+    },
+    {
+      "room": 3,
+      "frames": 69,
+      "fps": 59.97,
+      "p95DrawMs": 3.2
+    },
+    {
+      "room": 4,
+      "frames": 70,
+      "fps": 60,
+      "p95DrawMs": 2.9
+    }
+  ],
+  "viewport": [
+    1280,
+    720
+  ],
+  "canvas": [
+    1280,
+    720
+  ],
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+}

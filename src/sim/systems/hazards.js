@@ -8,7 +8,10 @@ const inside = (entity, h, padding = entity.r ?? 0) => Math.abs(entity.x - h.x) 
 
 function flow(game, h, dt) {
   const p = game.player;
-  if (!inside(p, h)) return;
+  const entered = inside(p, h);
+  if (entered && !h.playerInside) game.emit('current.enter', { kind: h.kind, x: h.x, y: h.y });
+  h.playerInside = entered;
+  if (!entered) return;
   let x = h.forceX ?? 0, y = h.forceY ?? 0;
   if (h.kind === 'current' || h.kind === 'reverseCurrent') x ||= T.hazards.flow * (h.kind === 'reverseCurrent' ? -1 : 1);
   if (h.kind === 'upcurrent') y ||= -T.hazards.upflow;
@@ -62,6 +65,7 @@ function activate(game, h, dt, started) {
   if (LAVA.has(h.kind)) { if (inside(p, h)) game.damagePlayer(h.damage, h.kind, h); return; }
   if (h.kind === 'thermalVent') {
     if (inside(p, h)) {
+      if(game.exploration&&p.buffs?.some(b=>b.key==='heatCore'))p.dash=Math.min(T.player.dashMax,p.dash+dt*32);
       p.vy = T.hazards.ventImpulse; p.y += p.vy * dt;
       if (h.cooldown <= 0) { h.cooldown = T.hazards.ventCd; game.emit('hazard.vent', { x: h.x, y: h.y }); }
     }

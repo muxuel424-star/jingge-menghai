@@ -1,0 +1,266 @@
+[
+  {
+    "label": "mouse-1920x1080-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-1280x720-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-1024x640-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-960x540-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 10
+  },
+  {
+    "label": "mouse-900x700-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-820x1180-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-700x980-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-681x820-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-640x550-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 87
+  },
+  {
+    "label": "mouse-480x620-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 169
+  },
+  {
+    "label": "mouse-280x460-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 385
+  },
+  {
+    "label": "mouse-1920x1080-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-1280x720-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-1024x640-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-960x540-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 10
+  },
+  {
+    "label": "mouse-900x700-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-820x1180-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-700x980-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-681x820-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "mouse-640x550-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 102
+  },
+  {
+    "label": "mouse-480x620-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 190
+  },
+  {
+    "label": "mouse-280x460-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 380
+  },
+  {
+    "label": "touch-1024x768-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "touch-768x1024-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "touch-844x390-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 221
+  },
+  {
+    "label": "touch-812x375-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 234
+  },
+  {
+    "label": "touch-640x360-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 277
+  },
+  {
+    "label": "touch-568x320-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 462
+  },
+  {
+    "label": "touch-480x320-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 460
+  },
+  {
+    "label": "touch-390x844-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "touch-375x667-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 124
+  },
+  {
+    "label": "touch-320x568-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 198
+  },
+  {
+    "label": "touch-280x460-fresh",
+    "issues": [],
+    "controls": 20,
+    "scroll": 385
+  },
+  {
+    "label": "touch-1024x768-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "touch-768x1024-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 0
+  },
+  {
+    "label": "touch-844x390-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 250
+  },
+  {
+    "label": "touch-812x375-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 263
+  },
+  {
+    "label": "touch-640x360-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 292
+  },
+  {
+    "label": "touch-568x320-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 485
+  },
+  {
+    "label": "touch-480x320-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 482
+  },
+  {
+    "label": "touch-390x844-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 6
+  },
+  {
+    "label": "touch-375x667-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 144
+  },
+  {
+    "label": "touch-320x568-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 244
+  },
+  {
+    "label": "touch-280x460-returned",
+    "issues": [],
+    "controls": 20,
+    "scroll": 380
+  }
+]

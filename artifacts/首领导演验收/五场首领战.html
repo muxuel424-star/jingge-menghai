@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>五场首领战 · 鲸歌梦海</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;background:#0e202a;color:#e7efee}
+body{max-width:1100px;margin:auto;padding:clamp(14px,4vw,50px)}h1{margin:0 0 .3em;font-size:clamp(26px,4vw,42px)}
+nav{display:flex;gap:18px;flex-wrap:wrap}a{color:#a8e1d4}main{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));margin-top:24px}
+figure{margin:0}video{display:block;width:100%;aspect-ratio:16/9;background:#08151c;border-radius:9px}figcaption{padding:8px 0 0;font-weight:650}
+body:not(.revealed) figcaption{visibility:hidden}button{font:inherit;border:1px solid #64897d;background:#173934;color:#edf5eb;padding:.3em .8em;border-radius:.5em}
+</style>
+<h1>五场首领战</h1>
+<nav><button id="reveal" aria-pressed="false">显示场地名</button><a href="../五场首领战/首领对战试玩.html">打开练习场</a><a href="五位首领六姿态对照.jpg">查看五位首领的六个姿态</a><a href="阶段转换帧率.json">查看阶段转换帧率</a></nav>
+<main>
+<figure><video controls playsinline preload="metadata" src="1-沉水校场.mp4"></video><figcaption>沉水校场 · 钟与浪</figcaption></figure>
+<figure><video controls playsinline preload="metadata" src="2-青花窑心.mp4"></video><figcaption>青花窑心 · 瓷与刃</figcaption></figure>
+<figure><video controls playsinline preload="metadata" src="3-悬晶屋脊.mp4"></video><figcaption>悬晶屋脊 · 线与偶</figcaption></figure>
+<figure><video controls playsinline preload="metadata" src="4-天元冷铸场.mp4"></video><figcaption>天元冷铸场 · 子与气</figcaption></figure>
+<figure><video controls playsinline preload="metadata" src="5-鲸骨琴殿.mp4"></video><figcaption>鲸骨琴殿 · 弦与声</figcaption></figure>
+</main><script>document.querySelector('#reveal').onclick=function(){const shown=document.body.classList.toggle('revealed');this.setAttribute('aria-pressed',shown);this.textContent=shown?'隐藏场地名':'显示场地名'};</script></html>

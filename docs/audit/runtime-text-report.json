@@ -1,0 +1,24 @@
+{
+  "method": "esbuild dependency graph and tree-shaken active JS, compiler strips source comments; static index.html visible/ARIA/title text included. No retired src/side or old entry points.",
+  "entry": "src/main.js",
+  "activeModules": 71,
+  "javascriptChinese": 2333,
+  "htmlChinese": 28,
+  "totalChinese": 2361,
+  "limit": 2500,
+  "passed": true,
+  "perFile": [
+    {
+      "file": "src/data/tuning.js",
+      "chinese": 6
+    },
+    {
+      "file": "src/data/dialogue.js",
+      "chinese": 2179
+    },
+    {
+      "file": "src/data/meta.js",
+      "chinese": 148
+    }
+  ]
+}

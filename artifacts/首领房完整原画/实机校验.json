@@ -1,0 +1,285 @@
+{
+  "htmlSHA256": "4eebf408f507d678d44a3ba12a38b85676b0e5ce0fa8367fec6cd1fb58b8fd70",
+  "rooms": [
+    {
+      "name": "沉水校场",
+      "width": 1672,
+      "height": 941,
+      "actor": [
+        118,
+        136
+      ],
+      "steps": [
+        {
+          "phase": 1,
+          "bossMovement": 176.3,
+          "playerMovement": 396.8
+        },
+        {
+          "phase": 2,
+          "bossMovement": 0,
+          "playerMovement": 607
+        },
+        {
+          "phase": 3,
+          "bossMovement": 228.6,
+          "playerMovement": 141
+        }
+      ],
+      "boundaries": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "sourceSHA256": "85620f3a05802e1ee2bfc48ff1948341bbeeb6fa711f529be2ef1b15db11b71d",
+      "sourceMaxError": 0,
+      "primaryDraws": 1,
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alignedForeground": true,
+      "sample": {
+        "left": 840,
+        "top": 50,
+        "detail": 9.321272727272728,
+        "error": 0
+      },
+      "previousActor": [
+        118,
+        136
+      ]
+    },
+    {
+      "name": "青花窑心",
+      "width": 1671,
+      "height": 941,
+      "actor": [
+        106,
+        138
+      ],
+      "steps": [
+        {
+          "phase": 1,
+          "bossMovement": 533.8,
+          "playerMovement": 396.8
+        },
+        {
+          "phase": 2,
+          "bossMovement": 443.1,
+          "playerMovement": 338.1
+        },
+        {
+          "phase": 3,
+          "bossMovement": 483.9,
+          "playerMovement": 167.5
+        }
+      ],
+      "boundaries": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "sourceSHA256": "e3aaf7e7aa24ab4572f47945faa1aefb8caca06576701163cdb3d5b506cb2588",
+      "sourceMaxError": 0,
+      "primaryDraws": 1,
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alignedForeground": true,
+      "sample": {
+        "left": 240,
+        "top": 600,
+        "detail": 4.841454545454545,
+        "error": 0
+      },
+      "previousActor": [
+        106,
+        138
+      ]
+    },
+    {
+      "name": "悬晶屋脊",
+      "width": 1672,
+      "height": 941,
+      "actor": [
+        96,
+        126
+      ],
+      "steps": [
+        {
+          "phase": 1,
+          "bossMovement": 376.1,
+          "playerMovement": 396.8
+        },
+        {
+          "phase": 2,
+          "bossMovement": 449,
+          "playerMovement": 535.4
+        },
+        {
+          "phase": 3,
+          "bossMovement": 405.2,
+          "playerMovement": 0
+        }
+      ],
+      "boundaries": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "sourceSHA256": "3175ecedae383170006c646e82d18fa1288dbe48c418a2a52acd6cc75c49dbc7",
+      "sourceMaxError": 0,
+      "primaryDraws": 1,
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alignedForeground": true,
+      "sample": {
+        "left": 1040,
+        "top": 50,
+        "detail": 8.595454545454546,
+        "error": 0
+      },
+      "previousActor": [
+        96,
+        126
+      ]
+    },
+    {
+      "name": "天元冷铸场",
+      "width": 1671,
+      "height": 941,
+      "actor": [
+        100,
+        136
+      ],
+      "steps": [
+        {
+          "phase": 1,
+          "bossMovement": 152.8,
+          "playerMovement": 396.8
+        },
+        {
+          "phase": 2,
+          "bossMovement": 363.2,
+          "playerMovement": 607
+        },
+        {
+          "phase": 3,
+          "bossMovement": 882.5,
+          "playerMovement": 130.3
+        }
+      ],
+      "boundaries": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "sourceSHA256": "b470ced87073d94fe5cef84b55898edc6d5a4c19ea3c16bb9a238f5b2f396680",
+      "sourceMaxError": 0,
+      "primaryDraws": 1,
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alignedForeground": true,
+      "sample": {
+        "left": 240,
+        "top": 50,
+        "detail": 4.2684848484848485,
+        "error": 0
+      },
+      "previousActor": [
+        100,
+        136
+      ]
+    },
+    {
+      "name": "鲸骨琴殿",
+      "width": 1672,
+      "height": 941,
+      "actor": [
+        122,
+        141
+      ],
+      "steps": [
+        {
+          "phase": 1,
+          "bossMovement": 176.4,
+          "playerMovement": 300.8
+        },
+        {
+          "phase": 2,
+          "bossMovement": 727.8,
+          "playerMovement": 607
+        },
+        {
+          "phase": 3,
+          "bossMovement": 150.4,
+          "playerMovement": 535.4
+        }
+      ],
+      "boundaries": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "sourceSHA256": "caf8f7a58623523f006b1c351006c81e74d741f1a627fff50c77c1b2feb9f227",
+      "sourceMaxError": 0,
+      "primaryDraws": 1,
+      "transform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "alignedForeground": true,
+      "sample": {
+        "left": 240,
+        "top": 160,
+        "detail": 5.171333333333333,
+        "error": 0
+      },
+      "previousActor": [
+        122,
+        141
+      ]
+    }
+  ]
+}

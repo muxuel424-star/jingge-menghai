@@ -1,0 +1,39 @@
+{
+  "forms": [
+    "basic",
+    "tide",
+    "armour",
+    "moon",
+    "coral",
+    "prism",
+    "gold",
+    "diamond",
+    "astral"
+  ],
+  "loss": {
+    "outcome": "DEVOURED",
+    "earned": 70,
+    "score": 0,
+    "bestScore": 0,
+    "newRecord": false,
+    "maxSize": 1,
+    "maxCombo": 0,
+    "birds": 0,
+    "giants": 0,
+    "missions": 0,
+    "eaten": 0,
+    "seconds": 0,
+    "maxDepth": 0,
+    "starved": false,
+    "route": [
+      0
+    ],
+    "lost": 30,
+    "largest": null,
+    "initialSize": 1,
+    "displaySize": 1,
+    "killer": "银针鱼"
+  },
+  "reclaimed": 30,
+  "testSetup": "定位第一海域死亡位置并给予100本局珍珠，以验证跨重载拾回。"
+}

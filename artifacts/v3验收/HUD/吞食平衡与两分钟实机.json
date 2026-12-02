@@ -1,0 +1,160 @@
+{
+  "mode": "鲸歌梦海 · 自由探索（Expedition 正式模拟器）",
+  "comparison": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "fixedStep": 0.016666666666666666,
+    "secondsPerSeed": 420,
+    "foodPolicy": "每四帧追踪最近的、前方路径可通行且半径不大于角色 0.55 倍的鱼苗；路远冲刺，靠近咬击，低氧上浮。死亡后以相同规则重新进入，累计实足 420 秒。",
+    "control": "在相同五海生态代码上复原 v3 开工前读取的嘴部尺寸、圆心判定、被动吞食、固定咬击参数、幼鱼尺寸和狂吃门槛。这里测量进食规则差异，旧对照并非当时完整发行包。",
+    "baselineSnapshotSHA256": "2ad7a04c86ea3ebaccb384a680ab0c1d87a1f6e8aaf24be96169847a15674713",
+    "v3SnapshotSHA256": "0f3b5009e046ff2c39e540037330e4c4e7b4780c323ec3bf62e0d2089fec804f",
+    "controlRuns": [
+      {
+        "version": "oldfeeding",
+        "seed": 1,
+        "seconds": 420,
+        "eaten": 3723,
+        "bites": 602,
+        "whiffs": 0,
+        "tooBig": 0,
+        "peakCombo": 1001,
+        "runs": [
+          {
+            "sec": 43.7,
+            "cause": "DEVOURED"
+          },
+          {
+            "sec": 124.33333333333333,
+            "cause": "DEVOURED"
+          },
+          {
+            "sec": 251.96666666666667,
+            "cause": "alive"
+          }
+        ]
+      },
+      {
+        "version": "oldfeeding",
+        "seed": 2,
+        "seconds": 420,
+        "eaten": 4240,
+        "bites": 720,
+        "whiffs": 0,
+        "tooBig": 0,
+        "peakCombo": 1785,
+        "runs": [
+          {
+            "sec": 420,
+            "cause": "alive"
+          }
+        ]
+      },
+      {
+        "version": "oldfeeding",
+        "seed": 3,
+        "seconds": 420,
+        "eaten": 4024,
+        "bites": 626,
+        "whiffs": 0,
+        "tooBig": 0,
+        "peakCombo": 1429,
+        "runs": [
+          {
+            "sec": 420,
+            "cause": "alive"
+          }
+        ]
+      }
+    ],
+    "v3Runs": [
+      {
+        "version": "v3",
+        "seed": 1,
+        "seconds": 420,
+        "eaten": 4238,
+        "bites": 797,
+        "whiffs": 24,
+        "tooBig": 152,
+        "peakCombo": 2518,
+        "runs": [
+          {
+            "sec": 420,
+            "cause": "alive"
+          }
+        ]
+      },
+      {
+        "version": "v3",
+        "seed": 2,
+        "seconds": 420,
+        "eaten": 3937,
+        "bites": 708,
+        "whiffs": 24,
+        "tooBig": 152,
+        "peakCombo": 1391,
+        "runs": [
+          {
+            "sec": 297.78333333333336,
+            "cause": "DEVOURED"
+          },
+          {
+            "sec": 122.21666666666664,
+            "cause": "alive"
+          }
+        ]
+      },
+      {
+        "version": "v3",
+        "seed": 3,
+        "seconds": 420,
+        "eaten": 4032,
+        "bites": 724,
+        "whiffs": 19,
+        "tooBig": 132,
+        "peakCombo": 1900,
+        "runs": [
+          {
+            "sec": 420,
+            "cause": "alive"
+          }
+        ]
+      }
+    ],
+    "meanControl": 3995.67,
+    "meanV3": 4069.0,
+    "ratioPercent": 101.84,
+    "thresholdPercent": 90,
+    "passed": true
+  },
+  "browser120s": {
+    "mode": "Chromium 打开本地正式 HTML，7200 个 60 Hz 固定逻辑帧，通过远征输入游动、冲刺和咬击，逐帧更新角色动画，定期绘制真实 Canvas。",
+    "fileSHA256": "01537355CE20C5589D7142DF82580C485B31BACE0B4995EC4EE0FEF9422CF726",
+    "bites": 192,
+    "whiffs": 11,
+    "oversize": 39,
+    "meals": 1039,
+    "tiers": [
+      511,
+      335,
+      179,
+      14
+    ],
+    "deaths": 0,
+    "feedback": 192,
+    "states": {
+      "idle": 1,
+      "eat": 726,
+      "swim": 1918,
+      "bite": 3823,
+      "dash": 647,
+      "hurt": 85
+    },
+    "total": 7200
+  },
+  "reproduction": "在 Node.js 下解压同目录的“吞食对照复现.zip”。运行 node balance.cjs oldfeeding 1 old.json 和 node balance.cjs v3 1 new.json，可将种子换成 2 和 3。两份冻结模拟器无需安装依赖。",
+  "legacy": "npm test 运行 src/ocean 的旧街机机器人，独立于这里的自由探索数据。"
+}

@@ -1,0 +1,257 @@
+{
+  "images": [
+    {
+      "file": "crest-bay.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 105732
+    },
+    {
+      "file": "crest-wreck.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 123498
+    },
+    {
+      "file": "crest-crystal.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 118310
+    },
+    {
+      "file": "crest-magma.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 114224
+    },
+    {
+      "file": "crest-abyss.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 135044
+    },
+    {
+      "file": "boss-silhouette-0.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 81266
+    },
+    {
+      "file": "boss-silhouette-1.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 66784
+    },
+    {
+      "file": "boss-silhouette-2.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 79920
+    },
+    {
+      "file": "boss-silhouette-3.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 68188
+    },
+    {
+      "file": "boss-silhouette-4.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 69328
+    },
+    {
+      "file": "boss-cel-0-charge.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 125636
+    },
+    {
+      "file": "boss-cel-0-hurt.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 146110
+    },
+    {
+      "file": "boss-cel-0-defeat.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 98964
+    },
+    {
+      "file": "boss-cel-1-charge.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 114198
+    },
+    {
+      "file": "boss-cel-1-hurt.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 116510
+    },
+    {
+      "file": "boss-cel-1-defeat.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 88078
+    },
+    {
+      "file": "boss-cel-2-charge.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 116000
+    },
+    {
+      "file": "boss-cel-2-hurt.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 146320
+    },
+    {
+      "file": "boss-cel-2-defeat.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89338
+    },
+    {
+      "file": "boss-cel-3-charge.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 100252
+    },
+    {
+      "file": "boss-cel-3-hurt.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 114062
+    },
+    {
+      "file": "boss-cel-3-defeat.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 74184
+    },
+    {
+      "file": "boss-cel-4-charge.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 123990
+    },
+    {
+      "file": "boss-cel-4-hurt.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 128254
+    },
+    {
+      "file": "boss-cel-4-defeat.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 89012
+    },
+    {
+      "file": "vfx-bell.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 562470
+    },
+    {
+      "file": "vfx-porcelain.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 612950
+    },
+    {
+      "file": "vfx-silk.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 478642
+    },
+    {
+      "file": "vfx-stone.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 443278
+    },
+    {
+      "file": "vfx-string.webp",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 537136
+    },
+    {
+      "file": "hud-skin.avif",
+      "width": 2048,
+      "height": 1024,
+      "bytes": 132329
+    },
+    {
+      "file": "sea-preview-0.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 237626
+    },
+    {
+      "file": "sea-preview-1.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 336386
+    },
+    {
+      "file": "sea-preview-2.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 239216
+    },
+    {
+      "file": "sea-preview-3.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 320530
+    },
+    {
+      "file": "sea-preview-4.webp",
+      "width": 1280,
+      "height": 720,
+      "bytes": 158022
+    },
+    {
+      "file": "title-logo.webp",
+      "width": 1600,
+      "height": 600,
+      "bytes": 50156
+    },
+    {
+      "file": "weather-rain.webp",
+      "width": 2048,
+      "height": 512,
+      "bytes": 119398
+    },
+    {
+      "file": "weather-fog.webp",
+      "width": 2048,
+      "height": 512,
+      "bytes": 46714
+    },
+    {
+      "file": "weather-storm.webp",
+      "width": 2048,
+      "height": 512,
+      "bytes": 109548
+    },
+    {
+      "file": "lighthouse.webp",
+      "width": 512,
+      "height": 1024,
+      "bytes": 103348
+    }
+  ],
+  "movies": 17,
+  "embeddedNewSeconds": 26,
+  "flowCredits": {
+    "before": 1030,
+    "after": 790,
+    "used": 240
+  }
+}

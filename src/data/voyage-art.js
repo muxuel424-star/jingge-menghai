@@ -1,0 +1,18 @@
+import crest0 from '../../assets/side/v3/crest-bay.webp';
+import crest1 from '../../assets/side/v3/crest-wreck.webp';
+import crest2 from '../../assets/side/v3/crest-crystal.webp';
+import crest3 from '../../assets/side/v3/crest-magma.webp';
+import crest4 from '../../assets/side/v3/crest-abyss.webp';
+export const crest=[crest0,crest1,crest2,crest3,crest4];
+import preview0 from '../../assets/side/v3/sea-preview-0.webp';
+import preview1 from '../../assets/side/v3/sea-preview-1.webp';
+import preview2 from '../../assets/side/v3/sea-preview-2.webp';
+import preview3 from '../../assets/side/v3/sea-preview-3.webp';
+import preview4 from '../../assets/side/v3/sea-preview-4.webp';
+export const preview=[preview0,preview1,preview2,preview3,preview4];
+import silhouette0 from '../../assets/side/v3/boss-silhouette-0.webp';
+import silhouette1 from '../../assets/side/v3/boss-silhouette-1.webp';
+import silhouette2 from '../../assets/side/v3/boss-silhouette-2.webp';
+import silhouette3 from '../../assets/side/v3/boss-silhouette-3.webp';
+import silhouette4 from '../../assets/side/v3/boss-silhouette-4.webp';
+export const silhouette=[silhouette0,silhouette1,silhouette2,silhouette3,silhouette4];
