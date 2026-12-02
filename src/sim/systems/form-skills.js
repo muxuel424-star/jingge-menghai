@@ -1,6 +1,6 @@
 import { FORMS } from '../../data/forms.js';
 import { clamp, distance, normalize, pointSegmentDistance } from '../math.js';
-import { W as DUEL_W, H as DUEL_H } from './chart-duel.js';
+import { duelFrame, duelToWorld } from './duel-stage.js';
 import { damageBoss } from './combat.js';
 
 const turn=(dir,angle)=>({x:dir.x*Math.cos(angle)-dir.y*Math.sin(angle),y:dir.y*Math.cos(angle)+dir.x*Math.sin(angle)});
@@ -86,7 +86,10 @@ function releaseCoral(game,cast,skill){
   if(strength>.91&&game.boss){
     game.boss.bullets=game.boss.bullets.filter(bullet=>!cone(bullet));
     const duel=game.boss.duel;
-    if(duel?.id===1)duel.shots=duel.shots.filter(q=>!cone({x:q.x*game.scene.width/DUEL_W,y:q.y*game.scene.height/DUEL_H,r:10}));
+    if(duel?.id===1){
+      const frame=duelFrame(game.scene,duel);
+      duel.shots=duel.shots.filter(q=>!cone({...duelToWorld(frame,q.x,q.y),r:10*frame.scale}));
+    }
   }
   tell(game,'coral','blast',p,cast.dir,{size:radius,strength});
   p.formSkillCd=skill.cooldown;

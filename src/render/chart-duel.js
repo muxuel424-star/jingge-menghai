@@ -1,5 +1,5 @@
 import { duelFrame, worldToDuel } from '../sim/systems/duel-stage.js';
-import { duelBodyScale } from '../sim/systems/duel-pose.js';
+import { duelActorScale } from '../sim/systems/duel-pose.js';
 import { fanOrigin, tailReach } from '../sim/systems/chart-duel.js';
 import { barrierEdge, fieldHalfWidth, stoneImpactRadius } from '../sim/systems/duel-common.js';
 import { W,H,clamp,lerp,bell,bells,plates,eaves,grid,strings } from '../sim/systems/duel-common.js';
@@ -20,7 +20,7 @@ function ribbon(c,a,b,offset,t,col,amp=5,width=2){
 }
 function rushWake(c,s){
   const u=clamp(s.age/s.span,0,1),reach=38+125*Math.sin(Math.PI*u)**.6;
-  c.save();c.translate(s.b.x,s.b.y);c.scale(s.b.dir*duelBodyScale,duelBodyScale);
+  c.save();c.translate(s.b.x,s.b.y);c.scale(s.b.dir*duelActorScale(s),duelActorScale(s));
   const wake=c.createLinearGradient(-reach,0,-18,0);
   wake.addColorStop(0,'#8fdfcf00');wake.addColorStop(.6,'#acdaca72');wake.addColorStop(1,'#f4ffeea8');
   for(const side of [-1,1]){
@@ -52,7 +52,7 @@ function qwenVfx(c,s){
     c.restore()});
   bells.forEach((o,j)=>{const on=s.bellsLit.includes(j);sigil(c,o.x,o.y,26,s.ringCool?'#86969e':on?'#ffe392':'#bde8ffbb',s.time*(on?1.3:.25));if(on)oval(c,o.x,o.y,32,32,null,'#ffe392',2)});
   if(s.step==='fanTell'){
-    const lift=clamp(s.age/s.span,0,1),hand=fanOrigin(s.b);
+    const lift=clamp(s.age/s.span,0,1),hand=fanOrigin(s);
     for(let k=-2;k<=2;k++){
       const a=s.angle+k*(.12+.14*lift),d=25+lift*11;
       c.save();c.translate(hand.x+Math.cos(a)*d,hand.y+Math.sin(a)*d);c.rotate(a);c.globalAlpha=.36+.61*lift;
@@ -92,8 +92,8 @@ function catVfx(c,s,actors){
       c.strokeStyle=trail;c.lineWidth=i===1?3.2:1.3;c.stroke();
     }
   }else if(s.step==='tailTell'||s.step==='tail'){
-    const a=s.b.dir>0?-Math.PI/2:Math.PI/2;arc(c,s.b.x,s.b.y,tailReach-1,a,a+Math.PI,s.step==='tail'?'#fbe0ff':'#dc98cf',s.step==='tail'?9:2);
-    arc(c,s.b.x,s.b.y,tailReach-9,a+.2,a+Math.PI-.2,'#b271ce',2.5)
+    const a=s.b.dir>0?-Math.PI/2:Math.PI/2;arc(c,s.b.x,s.b.y,tailReach(s)-1,a,a+Math.PI,s.step==='tail'?'#fbe0ff':'#dc98cf',s.step==='tail'?9:2);
+    arc(c,s.b.x,s.b.y,tailReach(s)-9,a+.2,a+Math.PI-.2,'#b271ce',2.5)
   }
 }
 function stone(c,x,y,isWhite,z=1){
@@ -102,7 +102,7 @@ function stone(c,x,y,isWhite,z=1){
 }
 function zhipuVfx(c,s){
   const active=['trace','drop'].includes(s.step);if(!active)return;
-  c.save();c.fillStyle='#091d2e60';c.fillRect(89,102,783,386);
+  c.save();
   for(let row=0;row<5;row++)line(c,126,grid(0,row).y,838,grid(0,row).y,'#e9e3c381',1);
   for(let col=0;col<9;col++)line(c,grid(col,0).x,138,grid(col,0).x,450,'#e9e3c381',1);c.restore();
   s.white.forEach(p=>stone(c,p.x,p.y,true));s.black.forEach(p=>stone(c,p.x,p.y,false,1.15));
@@ -110,7 +110,7 @@ function zhipuVfx(c,s){
   line(c,l.x-9,l.y,l.x+9,l.y,'#ffe0a0',2);line(c,l.x,l.y-9,l.x,l.y+9,'#ffe0a0',2);
   const aim=s.step==='drop'?s.drop:s.target;if(!aim)return;
   if(s.step==='trace'){
-    const u=clamp(s.age/s.span,0,1),x=s.b.x+s.b.dir*(38+5*u)*duelBodyScale,y=s.b.y-(12+10*u)*duelBodyScale;
+    const u=clamp(s.age/s.span,0,1),x=s.b.x+s.b.dir*(38+5*u)*duelActorScale(s),y=s.b.y-(12+10*u)*duelActorScale(s);
     c.save();c.globalAlpha=.5+.5*u;
     oval(c,x,y+7,13,4,'#14263155');stone(c,x,y,false,.7);
     arc(c,x,y,16,s.time*.85,s.time*.85+Math.PI*1.38,'#f5ebc9bb',1.3);c.restore();
@@ -121,7 +121,7 @@ function zhipuVfx(c,s){
 function claudeVfx(c,s){
   const t=s.time,phase=s.meter%1;
   if(s.step==='music'&&phase<.48){
-    const hand={x:s.b.x+s.b.dir*31*duelBodyScale,y:s.b.y-duelBodyScale},contact={x:s.b.x+s.b.dir*104,y:strings[s.activeString]};
+    const hand={x:s.b.x+s.b.dir*31*duelActorScale(s),y:s.b.y-duelActorScale(s)},contact={x:s.b.x+s.b.dir*104,y:strings[s.activeString]};
     c.save();c.globalAlpha=1-phase/.48;
     ribbon(c,hand,contact,0,t,'#ffd886',8*(1-phase/.48),2.3);
     ribbon(c,hand,contact,0,t+.16,'#fff4d2',5*(1-phase/.48),1);
@@ -206,6 +206,6 @@ export function drawDuel(c,game,actors,alpha=1,room=null){
     const blend=Math.hypot(s.b.x-prevX,s.b.y-prevY)<80?alpha:1;
     actors.draw(c,s,lerp(prevX,s.b.x,blend),lerp(prevY,s.b.y,blend));
   }
-  if(s.b.weak>0)sigil(c,s.b.x,s.b.y,42*duelBodyScale,'#ffe9ab',s.time);
+  if(s.b.weak>0)sigil(c,s.b.x,s.b.y,42*duelActorScale(s),'#ffe9ab',s.time);
   accentsFx(c,s);c.restore();
 }

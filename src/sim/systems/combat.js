@@ -4,7 +4,7 @@ import { distance, isBehind, pointSegmentDistance } from '../math.js';
 import { biteDamage, mouthOf, startBite } from './feeding.js';
 import { duelBiteContact } from './duel-contact.js';
 import { text } from '../../data/dialogue.js';
-import { tickDuel } from './chart-duel.js';
+import { W, H, tickDuel } from './chart-duel.js';
 import { tickWakes } from './duel-wake.js';
 import { coverInZone, advanceDuelStage, duelFrame, duelToWorld, worldToDuel, playerInDuel } from './duel-stage.js';
 import { beginAttack, tickAttack, tickProjectiles } from './boss-attacks.js';
@@ -57,8 +57,7 @@ export function hitBoss(game) {
   if(!dashContact&&(p.biteWindow<=0||p.hitIds.has('boss')))return;
   let impact=b;
   if(game.exploration&&b.duel){
-    const frame=duelFrame(game.scene,b.duel);
-    impact=duelBiteContact(p,b,b.duel,frame.w,frame.h,{bodyOnly:dashContact,terrain:game.terrain});
+    impact=duelBiteContact(p,b,b.duel,W,H,{bodyOnly:dashContact,terrain:game.terrain});
     if(!impact||dashContact&&!startBite(game,true))return;
     if(b.invuln>0){
       // Contact during recovery is audible once. Leave the attack open so it can
@@ -91,9 +90,9 @@ export function damageBoss(game,damage,{impact,back=false,stop=0,counter=false}=
   if(game.exploration)b.phaseGate=true;
   const floor = b.segmentHp * (3 - b.phase);
   const before=b.hp;
-  const changingChamber=b.duel&&game.scene.duelZones&&(b.duel.travel||b.phase-1>(b.duel.zoneIndex??0));
-  b.hp = Math.max(b.phaseGate&&!changingChamber ? floor : floor + 1, b.hp - damage); b.invuln = T.boss.iframe;
-  if(changingChamber&&b.hp===before)return false;
+  const changingPhase=b.duel&&(b.duel.travel||b.phase>b.duel.phase);
+  b.hp = Math.max(b.phaseGate&&!changingPhase ? floor : floor + 1, b.hp - damage); b.invuln = T.boss.iframe;
+  if(changingPhase&&b.hp===before)return false;
   if(b.duel)b.duel.b.flash=.18;
   game.emit('boss.hurt', { key: b.key, amount: before-b.hp, back, x: impact?.x??b.x, y: impact?.y??b.y });
   game.hitstop = Math.max(game.hitstop,stop);
@@ -158,6 +157,15 @@ function tickExpeditionDuel(game,dt){
   }
   duel.reentryGrace=wasWaiting ? .45 : Math.max(0,(duel.reentryGrace??0)-dt);
   duel.roomCover??=coverInZone(game.terrain,frame);
+  // Attack poses authored at the sides of the composition can meet a painted
+  // arch. Land their core on the near water side before hit tests and drawing.
+  duel.fitActor??=actor=>{
+    const at=duelToWorld(frame,actor.x,actor.y),padding=boss.r*.42;
+    if(!game.terrain.contains(at.x,at.y,padding))return;
+    game.terrain.resolve(at,padding);
+    Object.assign(actor,worldToDuel(frame,at.x,at.y));
+  };
+  duel.arenaScale=frame.scale;
   tickDuel(duel,dt,{cover:duel.roomCover,player:{...at,prevX:previous.x,prevY:previous.y,r:p.r/(frame.scale??1)},
     phase:boss.phase,bite:p.biteWindow>0,biteId:p.biteId,sing:duel.pendingSong,stunned:boss.stun>0});
   duel.pendingSong=false;

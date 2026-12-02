@@ -146,7 +146,7 @@ export class Renderer {
    const frozen=this.frozenDuel;
    if(frozen?.score===duel.score&&frozen.at===duel.score.phaseAt&&frozen.width===this.canvas.width&&frozen.hud===hud)return;
    this.frozenDuel={score:duel.score,at:duel.score.phaseAt,width:this.canvas.width,hud};
-   drawPhaseScene(c,duel,this.duelActors,this.preparedRoom,this.duelMovie('phase2',duel.id,duel.score),reduced,hud);
+   drawPhaseScene(c,duel,this.duelActors,this.preparedRoom,this.duelMovie('phase2',duel.id,duel.score),reduced,hud,cam);
    if(hud)expeditionHUD(c,g,cam,null);this.metrics.drawMs=performance.now()-start;return;
   }
   this.frozenDuel=null;
@@ -169,7 +169,7 @@ export class Renderer {
   if(duel){
    drawRoomWater(c,g,cam,this.clock,this.chartRooms[g.region]);
    drawRoomArchitecture(c,g,cam,this.clock,this.chartRooms[g.region]);
-   drawEncounterFixtures(c,g,cam,this.chartRooms[g.region]);
+   drawEncounterFixtures(c,g);
    drawTravelWakes(c,g,cam);
   }
   if(!duel){
@@ -247,7 +247,7 @@ export class Renderer {
   if(shot){c.restore();sceneWash(c,duel,shot,loss,{x:cam.screenX(p.x),y:cam.screenY(p.y)});}
   if(duel?.score?.phaseLeft>0&&!g.boss.down&&!loss){
    const phaseMovie=this.duelMovie('phase2',duel.id,duel.score);
-   drawPhaseScene(c,duel,this.duelActors,this.chartRooms[g.region],phaseMovie,reduced,hud);
+   drawPhaseScene(c,duel,this.duelActors,this.chartRooms[g.region],phaseMovie,reduced,hud,cam);
   }
   if(g.scene.openWater){biomeOverlay(c,g,cam,this.clock,this.reduceMotion.matches);}
   else if(!g.boss?.duel)foreground(c,g,cam,this.clock);

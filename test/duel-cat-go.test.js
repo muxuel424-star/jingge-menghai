@@ -40,10 +40,10 @@ test('the moving silk curtain uses its visible gap and bites cut its gold knot',
 });
 
 test('the cat commits to a dive that can miss, hit once, or collide with a hanging chime',()=>{
-  const unmoved=encounter(2,2,1,{x:280,y:90});
+  const unmoved=encounter(2,2,1,{x:280,y:178});
   assert.deepEqual(play(unmoved),[15]);
-  const dodge=encounter(2,2,1,{x:280,y:90});
-  assert.deepEqual(play(dodge,s=>{if(s.chime.locked)s.p.y=190}),[]);
+  const dodge=encounter(2,2,1,{x:280,y:178});
+  assert.deepEqual(play(dodge,s=>{if(s.chime.locked)s.p.y=300}),[]);
   assert.equal(dodge.step,'rest');
   const bait=encounter(2,2,1,{x:305,y:240});
   const bell=bait.chime.bells[2],from=bait.chime.from;

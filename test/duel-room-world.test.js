@@ -4,8 +4,10 @@ import {makeDuelRoom,ROOM_ART} from '../src/data/duel-rooms.js';
 import {floorAt,roofAt,solidContains} from '../src/sim/terrain.js';
 import {bell,bells,eaves,strings} from '../src/sim/systems/duel-common.js';
 import {createDuel} from '../src/sim/systems/chart-duel.js';
-import {duelHeights} from '../src/sim/systems/duel-pose.js';
+import {duelToWorld} from '../src/sim/systems/duel-stage.js';
 import {roomDeviceReady,tickRoomDevices} from '../src/sim/systems/duel-room.js';
+import {Expedition} from '../src/sim/expedition.js';
+import {startCatGo} from '../src/sim/systems/duel-cat-go.js';
 
 test('every foreground hull traces a normalized contour in the named room painting',()=>{
   for(const [id,art] of ROOM_ART.entries()){
@@ -45,39 +47,48 @@ function proveConnected(room,targets,r){
   }
   for(const p of targets)assert.equal(seen[cell(p)],1,'unreachable '+JSON.stringify(p));
 }
-for(let i=0;i<5;i++)test('room '+i+' connects both doors, optional devices and all three physical fighting courts',()=>{
-  const s=makeDuelRoom(i),targets=[...s.portals,...s.roomDevices];
-  assert.equal(s.duelZones.length,3);assert.equal(s.portals[0].kind,'retreat');assert.equal(s.portals[1].kind,'exit');
-  for(const [j,z] of s.duelZones.entries()){
-    assert.equal(z.w,960);assert.equal(z.h,540);assert.equal(z.scale,1);
-    const center={x:z.x+480,y:z.y+270};assert.ok(isClear(s,center.x,center.y,103));targets.push(center);
-    const counterSpots=[[bell],bells,eaves,[{x:480,y:270}],strings.map(y=>({x:480,y}))][i];
-    for(const p of counterSpots)assert.ok(isClear(s,z.x+p.x,z.y+p.y,42),'obstructed counter');
-    const cover=s.solids.find(o=>o.coverZone===j);
-    assert.ok(cover&&cover.points.length>=5&&cover.x>=z.x&&cover.x+cover.w<z.x+960&&cover.y>=z.y&&cover.y+cover.h<z.y+540);
-    if(j===0)continue;
-    let start={x:s.duelZones[j-1].x+480,y:s.duelZones[j-1].y+270};
-    assert.deepEqual(z.approach.at(-1),center);
-    for(const end of z.approach){
-      const n=Math.ceil(Math.hypot(end.x-start.x,end.y-start.y)/9);
-      const radius=Math.max(65,duelHeights[i]/2);
-      for(let a=0;a<=n;a++)assert.ok(isClear(s,start.x+(end.x-start.x)*a/n,start.y+(end.y-start.y)*a/n,radius),'blocked boss passage');
-      start=end;
-    }
-  }
-  const finale=s.duelZones[2],exit=s.portals[1];
-  for(let k=0;k<=100;k++){
-    const t=k/100,x=finale.x+480,y=finale.y+270;
-    assert.ok(isClear(s,x+(exit.x-x)*t,y+(exit.y-y)*t,48),'exit bearing crosses terrain');
-  }
-  proveConnected(s,targets,48);
+
+test('the silk cast at the crystal arch leaves its caster in biteable water',()=>{
+  const game=new Expedition().start();
+  game.loadSea(2);game.enterBoss();
+  const b=game.boss,d=b.duel,frame=game.scene.duelZones[0];
+  b.timer=10;game.diveTimer=0;game.blockHeld=false;
+  d.p={x:650,y:95};
+  game.place(duelToWorld(frame,d.p.x,d.p.y));
+  assert.ok(startCatGo(d,1));
+  const raw=duelToWorld(frame,d.b.x,d.b.y);
+  assert.ok(game.terrain.contains(raw.x,raw.y,0));
+  game.step(1/60,{});
+  assert.equal(d.step,'loomTell');
+  assert.ok(!game.terrain.contains(b.x,b.y,game.player.r));
+  game.place(b);
+  const hp=b.hp;
+  game.step(1/60,{bite:true});
+  assert.ok(b.hp<hp);
 });
-for(let i=0;i<5;i++)test('room '+i+' device acts only at its current fighting court and obeys cooldown',()=>{
-  const scene=makeDuelRoom(i),device=scene.roomDevices[1],duel=createDuel(i),cues=[];
+for(let i=0;i<5;i++)test('room '+i+' is one native-resolution painting with reachable gates, phase stances and counters',()=>{
+  const s=makeDuelRoom(i),[arena]=s.duelZones;
+  assert.equal(s.duelZones.length,1);
+  assert.equal(s.width,[1672,1671,1672,1671,1672][i]);
+  assert.equal(s.height,941);
+  assert.equal(arena.w,960*arena.scale);
+  assert.equal(arena.h,540*arena.scale);
+  assert.equal(arena.w,s.width);
+  assert.ok(Math.abs(arena.h-s.height)<2);
+  assert.deepEqual(s.portals.map(p=>p.kind),['retreat','exit']);
+  const props=[[bell],bells,eaves,[{x:480,y:270}],strings.map(y=>({x:480,y}))][i];
+  const targets=[...s.portals,...s.roomDevices,...s.phaseAnchors,...props.map(p=>duelToWorld(arena,p.x,p.y))];
+  for(const sld of s.solids)for(const [j,[u,v]] of ROOM_ART[i].cuts[sld.cut].entries()){
+    assert.ok(Math.abs(sld.points[j].x-u*s.width)<1e-8&&Math.abs(sld.points[j].y-v*s.height)<1e-8);
+  }
+  proveConnected(s,targets,40);
+});
+for(let i=0;i<5;i++)test('room '+i+' device works throughout the fight and obeys cooldown',()=>{
+  const scene=makeDuelRoom(i),device=scene.roomDevices[0],duel=createDuel(i),cues=[];
   const player={r:36,x:device.x,y:device.y,shield:0,songCharge:.2};
   const g={scene,player,time:100,boss:{duel,stun:0,key:'boss'},emit:(key,payload)=>cues.push([key,payload])};
-  duel.zoneIndex=0;tickRoomDevices(g,.016,true);assert.equal(cues.length,0);
-  duel.zoneIndex=1;duel.plateHp=[0,1,3];duel.shots=[{}];duel.fields=[{kind:'silk'},{kind:'row'},{kind:'col'}];
+  duel.travel={};tickRoomDevices(g,.016,true);assert.equal(cues.length,0);
+  duel.travel=null;duel.phase=2;duel.plateHp=[0,1,3];duel.shots=[{}];duel.fields=[{kind:'silk'},{kind:'row'},{kind:'col'}];
   player.x+=200;tickRoomDevices(g,.016,true);player.x=device.x;assert.equal(cues.length,0);
   tickRoomDevices(g,.016,false);assert.equal(cues.length,0);
   tickRoomDevices(g,.016,true);assert.equal(cues.length,1);assert.equal(roomDeviceReady(g,device),false);

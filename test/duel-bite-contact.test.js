@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Expedition } from '../src/sim/expedition.js';
 import { createDuel, tickDuel, bells } from '../src/sim/systems/chart-duel.js';
 import { createTerrain } from '../src/sim/terrain.js';
-import { duelFrame } from '../src/sim/systems/duel-stage.js';
+import { chargingContact } from '../src/sim/systems/duel-contact.js';
 import { duelHeights } from '../src/sim/systems/duel-pose.js';
 import { hitBoss } from '../src/sim/systems/combat.js';
 import { TUNING as T } from '../src/data/tuning.js';
@@ -95,8 +95,7 @@ test('holding dash starts an animated contact bite on all five bosses; water and
     }
     dashFrom(-250,0);
     assert.equal(strikes.length,0);
-    const scale=duelFrame(g.scene,b.duel).scale;
-    dashFrom(0,-46*scale);
+    dashFrom(0,-46);
     assert.ok(p.contactBite&&p.biteConnected,b.key);
     assert.equal(strikes.length,1);
     assert.equal(points.length,1);
@@ -108,12 +107,30 @@ test('holding dash starts an animated contact bite on all five bosses; water and
     assert.equal(b.hp,hp,'one swing cannot hurt the same target twice');
     // A thin full-height divider lies between the mouth and every target disc.
     g.terrain=createTerrain({width:g.scene.width,height:g.scene.height,solids:[
-      {x:b.x-56*scale,y:b.y,w:5,h:350}
+      {x:b.x-56,y:b.y,w:5,h:350}
     ]});
-    approach(g,-62*scale,0);
+    approach(g,-62,0);
     p.angle=0;p.hitIds.clear();
     hitBoss(g);
     assert.equal(b.hp,hp,'a forward bite cannot reach through a divider');
+  }
+});
+
+test('enlarging the room preserves body contact distances during a boss charge',()=>{
+  for(const id of [0,2]){
+    const duel=createDuel(id);
+    function contacts(arenaScale){
+      duel.arenaScale=arenaScale;
+      const result=[];
+      for(let x=-130;x<=130;x+=5){
+        duel.p={x:duel.b.x+x/arenaScale,y:duel.b.y,r:15/arenaScale};
+        result.push(Boolean(chargingContact(duel,duel.b)));
+      }
+      return result;
+    }
+    const original=contacts(1);
+    assert.ok(original.includes(true)&&original.includes(false));
+    assert.deepEqual(contacts(1672/960),original);
   }
 });
 

@@ -1,5 +1,5 @@
 import {W,H,clamp,lerp,bell,eaves,strings} from '../sim/systems/duel-common.js';
-import {duelBodyScale} from '../sim/systems/duel-pose.js';
+import {duelActorScale} from '../sim/systems/duel-pose.js';
 import {fanOrigin,tailReach} from '../sim/systems/chart-duel.js';
 import {loomGate} from '../sim/systems/duel-cat-go.js';
 const tau=2*Math.PI;
@@ -26,19 +26,6 @@ function bellChamber(c,s){
     if(u<=0||u>=1)continue;oval(c,bell.x+Math.cos(a)*u*(30+i*5),bell.y-u*(54+i*4)+Math.sin(a)*12,2.4,3.4,null,'#ddf6ed',1.2);}
 }
 function porcelainKiln(c,s){
-  // Background vessels have intact, cracked and shattered silhouettes tied
-  // to the three destructible shields, even after the next attack begins.
-  for(let j=0;j<3;j++){
-    const x=92+j*42,y=H-42;
-    c.save();c.translate(x,y);const broken=Boolean(s.score.broken&(1<<j));
-    c.globalAlpha=.72;c.fillStyle='#d7e7e3';c.strokeStyle='#405e8c';c.lineWidth=1.7;
-    c.beginPath();c.moveTo(-7,-34);
-    if(broken){c.moveTo(-13,-6);c.lineTo(-8,-11);c.lineTo(-3,-5);c.lineTo(3,-15);c.lineTo(11,-9);}
-    else{c.lineTo(7,-34);c.quadraticCurveTo(4,-27,9,-23);c.quadraticCurveTo(22,-12,12,-3);}
-    c.lineTo(8,1);c.lineTo(-9,1);c.quadraticCurveTo(-19,-8,-13,-18);
-    if(!broken)c.quadraticCurveTo(-4,-26,-7,-34);c.closePath();c.fill();c.stroke();
-    oval(c,0,-6,7,2,null,'#466c9a',1.3);if(!broken)oval(c,0,-18,4,4,null,'#577eae',1.5);c.restore();
-  }
   for(const q of s.shots){
     c.save();c.translate(q.x,q.y);c.rotate(Math.atan2(q.vy,q.vx));
     for(let i=1;i<=3;i++){c.globalAlpha=.29/i;const x=-i*12;
@@ -129,12 +116,12 @@ function readWater(c,s){
     case 'aim':danger=pos(s.p.x,s.lane);safe=pos(s.p.x,s.lane+(s.lane>H/2?-72:72));if(!s.ringCool)counter=bell;break;
     case 'relayTell':counter=a.flag;danger=a.leg?a.end:pos((a.origin.x+a.flag.x)/2,(a.origin.y+a.flag.y)/2);break;
     case 'surgeTell':safe=pos(a.center.x+Math.cos(a.gap)*91,a.center.y+Math.sin(a.gap)*91);break;
-    case 'fanTell':{const hand=fanOrigin(s.b);safe=pos(hand.x+Math.cos(s.angle)*92,hand.y+Math.sin(s.angle)*92);break;}
+    case 'fanTell':{const hand=fanOrigin(s);safe=pos(hand.x+Math.cos(s.angle)*92,hand.y+Math.sin(s.angle)*92);break;}
     case 'kilnTell':safe=pos(64+69*clamp(Math.round((s.p.x-64)/69),0,12),86);break;
     case 'jarTell':counter=a.jars[a.cracked];danger=a.jars[(a.cracked+1)%3];break;
     case 'glazeTell':danger=pos(a.dir>0?92:W-92,a.y);safe=pos(s.p.x,a.y+(a.y>H/2?-1:1)*(a.half+26));break;
     case 'silk':counter=s.anchor;break;
-    case 'tailTell':safe=pos(s.b.x-s.b.dir*tailReach*.62,s.b.y);danger=pos(s.b.x+s.b.dir*tailReach*.62,s.b.y);break;
+    case 'tailTell':safe=pos(s.b.x-s.b.dir*tailReach(s)*.62,s.b.y);danger=pos(s.b.x+s.b.dir*tailReach(s)*.62,s.b.y);break;
     case 'loomTell':{const gate=loomGate(s,0);safe=gate;counter=pos(gate.x,gate.y+gate.half);break;}
     case 'chimeTell':danger=s.chime.end;for(const b of s.chime.bells)readMark(c,b,2,s.time);break;
     case 'trace':counter=s.liberty;break;
@@ -155,7 +142,7 @@ export function drawSignatures(c,s,actors,room){
   if(!s.score)return;c.save();effects[s.id](c,s,room);
   readWater(c,s);
   const age=s.time-s.score.start,beat=s.score.beat;
-  c.save();c.translate(s.b.x,s.b.y);c.scale(duelBodyScale,duelBodyScale);
+  c.save();c.translate(s.b.x,s.b.y);c.scale(duelActorScale(s),duelActorScale(s));
   if(beat==='charge'){
     for(let i=0;i<9;i++){const u=(s.time*1.6+i/9)%1,a=i*2.39;
       oval(c,Math.cos(a)*58*(1-u),Math.sin(a)*38*(1-u),.9+u,1.6,s.accent);}
@@ -169,7 +156,7 @@ export function drawSignatures(c,s,actors,room){
   if(actors.effects&&['strike','settle'].includes(beat)&&age<.6){
     const atlas=actors.effects,frame=Math.min(15,Math.floor(age/.6*16)),n=atlas.width/4;
     const p=s.step==='drop'&&s.drop?s.drop:s.b;
-    c.globalAlpha=(beat==='strike'?.82:.54)*(1-limit(age/.75));const size=(84+s.id*3)*(p===s.b?duelBodyScale:1);
+    c.globalAlpha=(beat==='strike'?.82:.54)*(1-limit(age/.75));const size=(84+s.id*3)*(p===s.b?duelActorScale(s):1);
     c.drawImage(atlas,(frame%4)*n,(s.id*4+Math.floor(frame/4))*n,n,n,p.x-size*.5,p.y-size*.67,size,size);
   }
   c.restore();

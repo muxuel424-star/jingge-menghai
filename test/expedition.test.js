@@ -627,9 +627,10 @@ test('interacting with each deep door leads through boss combat and unlocks the 
     const phases=new Set();
     for(let strikes=0;strikes<110&&!boss.down;strikes++){
       phases.add(boss.phase);
-      if(boss.duel.zoneIndex<boss.phase-1){
-        for(let i=0;i<1200&&boss.duel.zoneIndex<boss.phase-1;i++)run(game,1);
-        assert.equal(boss.duel.zoneIndex,boss.phase-1,'boss must reach the next chamber');
+      if(boss.duel.phase<boss.phase||boss.duel.travel){
+        for(let i=0;i<1200&&(boss.duel.phase<boss.phase||boss.duel.travel);i++)run(game,1);
+        assert.equal(boss.duel.phase,boss.phase,'boss reached its next phase in this room');
+        assert.equal(boss.duel.travel,null);
       }
       game.place({x:boss.x-84,y:boss.y});
       boss.invuln=0;game.player.hitIds.clear();game.player.biteWindow=.1;

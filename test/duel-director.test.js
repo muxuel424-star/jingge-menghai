@@ -4,7 +4,23 @@ import {createDuel,tickDuel} from '../src/sim/systems/chart-duel.js';
 import {updateBeats,bossBar,beatSound} from '../src/data/duel-beats.js';
 import {director,holdImpact,drawPhaseScene} from '../src/render/duel-director.js';
 import {DIALOGUE} from '../src/data/dialogue.js';
+import {Camera} from '../src/render/camera.js';
 const dt=1/60;
+
+test('the room camera can show each image edge without shaking outside the artwork',()=>{
+  const scene={width:1672,height:941};
+  for(const x of [0,scene.width])for(const y of [0,scene.height]){
+    const p={x,y,vx:0,vy:0,tier:0,dir:1,r:30};
+    const g={scene,player:p,boss:{duel:{}},exploration:true};
+    const cam=new Camera();
+    cam.step(g,dt,{shake:1});cam.impulse(11);
+    for(let i=0;i<32;i++){
+      cam.step(g,dt,{shake:1});
+      assert.ok(cam.screenX(0)<=.001&&cam.screenX(scene.width)>=959.999);
+      assert.ok(cam.screenY(0)<=.001&&cam.screenY(scene.height)>=539.999);
+    }
+  }
+});
 
 test('a missing phase line leaves the move title on the first line',()=>{
   const s=createDuel(0),drawn=[],key='boss.grok.phase1',original=DIALOGUE[key];

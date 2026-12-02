@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Expedition, expeditionProgress } from '../src/sim/expedition.js';
 import { EXPEDITION } from '../src/data/expedition.js';
+import { loomGate } from '../src/sim/systems/duel-cat-go.js';
 import { bell, bells, strings, dist } from '../src/sim/systems/chart-duel.js';
 
 function approach(player, target, extra={}) {
@@ -39,12 +40,17 @@ function counterInput(game) {
       bite=d.ringCool<=1&&dist(p,target)<44;
       break;
     case 2:
-      if(d.step==='silk'){
+      if(d.step==='loomTell'||d.step==='loomSweep'){
+        const gate=loomGate(d,d.step==='loomTell'?0:Math.min(1,d.age/d.span+.06));
+        target={x:gate.x,y:gate.y+gate.half};bite=dist(p,target)<47;
+      }else if(d.step==='silk'){
         target={x:(d.b.x+d.anchor.x)/2,y:(d.b.y+d.anchor.y)/2};
         bite=dist(p,target)<29;
       }
       break;
     case 3:
+      if(d.step==='ladderTell'||d.step==='ladderMarch'){target=d.ladder.cells.at(-1);bite=dist(p,target)<45;}
+      if(d.step==='koTell'||d.step==='koPulse')target=d.ko.eyes[Math.min(1,d.ko.held)];
       if(d.step==='trace')target=d.liberty;
       if(d.step==='drop')target={x:d.drop.x+95,y:d.drop.y+20};
       break;
@@ -56,7 +62,7 @@ function counterInput(game) {
       break;
     }
   }
-  return approach(p,target,{bite,sing});
+  return approach(p,target,{bite:bite||dist(p,d.b)<36,sing});
 }
 
 test('players can counter every expedition boss using actual controls and swim out after victory',()=>{
@@ -74,7 +80,7 @@ test('players can counter every expedition boss using actual controls and swim o
     assert.equal(b.down,true,b.key);
     assert.ok(b.duel.counter>=2,b.key);
     assert.deepEqual([...phases],[1,2,3],b.key);
-    assert.deepEqual([...engagedZones],[0,1,2],b.key+' fought in all three chambers');
+    assert.deepEqual([...engagedZones],[0],b.key+' fought all phases in one room');
     assert.equal(progress.clears,id+1);
     for(let i=0;i<200&&b.defeatTimer>0;i++)g.step(1/60,{});
     const exit=g.activePortals[0],p=g.player;

@@ -35,7 +35,7 @@ export class DuelActors {
     this.sheet=document.createElement('canvas');
     this.last=null;
   }
-  draw(c,s,x,y,opacity=1,clock=s.time,override) {
+  draw(c,s,x,y,opacity=1,clock=s.time,override,arenaScale=s.arenaScale??1) {
     const state=actorTransform(s,clock,override);
     const frame=this.frames[s.id][state.cel]??this.frames[s.id][state.baseCel];
     if(!this.last||this.last.frame!==frame||this.last.clock!==clock||this.last.drag!==state.drag) {
@@ -46,8 +46,8 @@ export class DuelActors {
     const pivotX=frame.w*(frame.ax??.5),pivotY=frame.h*(frame.ay??.53);
     c.save();
     c.globalAlpha*=opacity;
-    c.translate(x,y+state.lift);
-    c.scale(s.b.dir,1);
+    c.translate(x,y+state.lift/arenaScale);
+    c.scale(s.b.dir/arenaScale,1/arenaScale);
     c.rotate(state.tilt);
     c.scale(scale*state.spread,scale/state.spread);
     c.imageSmoothingEnabled=true;

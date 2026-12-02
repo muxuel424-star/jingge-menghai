@@ -1,7 +1,7 @@
 import { touchesBody } from './bite-contact.js';
 import { inMouth } from './feeding.js';
 import { W, H, firstCover, lerp, stage, spark, sound } from './duel-common.js';
-import { actorTransform, duelBodyScale } from './duel-pose.js';
+import { actorTransform, duelActorScale, duelBodyScale } from './duel-pose.js';
 import { duelBodies } from '../../data/duel-bodies.js';
 
 export function duelBiteContact(player,boss,s,width=W,height=H,{bodyOnly=false,terrain}={}) {
@@ -52,14 +52,16 @@ function clearBitePath(terrain,p,impact) {
 // A charging runner or diving cat hurts only during the released attack.
 // Use its drawn pose and relative travel against the swimmer's smaller core.
 export function chargingContact(s,previous){
+  s.fitActor?.(s.b);
   const player={...s.p,r:(s.p.r??14.5)*.62};
   const boss={...s.b,prevX:previous.x,prevY:previous.y};
-  return duelBiteContact(player,boss,s,W,H,{bodyOnly:true})&&
+  const scale=s.arenaScale??1;
+  return duelBiteContact(player,boss,s,W/scale,H/scale,{bodyOnly:true})&&
     !s.cover?.(boss.x,boss.y,player.x,player.y,1);
 }
 
 export function chargeStopped(s,previous){
-  const at=firstCover(s,previous.x,previous.y,s.b.x,s.b.y,12*duelBodyScale);
+  const at=firstCover(s,previous.x,previous.y,s.b.x,s.b.y,12*duelActorScale(s));
   if(!Number.isFinite(at))return false;
   const u=Math.max(0,at-.01);
   s.b.x=lerp(previous.x,s.b.x,u);s.b.y=lerp(previous.y,s.b.y,u);

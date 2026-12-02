@@ -6,7 +6,7 @@ export function segment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y;const u=clamp(((p.x-a
 export const bell={x:509,y:150};
 export const bells=[{x:144,y:275},{x:482,y:101},{x:816,y:275},{x:480,y:446}];
 export const plates=[{x:216,y:116,rx:89,ry:39},{x:740,y:114,rx:89,ry:39},{x:478,y:386,rx:159,ry:38}];
-export const eaves=[{x:216,y:113},{x:644,y:120},{x:590,y:403}];
+export const eaves=[{x:220,y:96},{x:674,y:96},{x:610,y:480}];
 export const strings=[218,304,409];
 export function stage(s,k,span){s.step=k;s.age=0;s.span=span}
 export function say(s,msg){s.tip=msg;s.tipT=2.2}

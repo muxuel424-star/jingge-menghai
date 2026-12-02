@@ -3,6 +3,8 @@ import { clamp, eaves } from './duel-common.js';
 const idle = 0, ready = 1, strike = 2;
 // The atlas and its sampled contact discs share the same authored dimensions.
 export const duelBodyScale = 1.3;
+// Actor offsets authored in world pixels, expressed in the attack grid.
+export const duelActorScale = s => duelBodyScale/(s.arenaScale??1);
 export const duelHeights = [105, 106, 97, 105, 109].map(height => height * duelBodyScale);
 export const smooth = n => { const t=clamp(n,0,1); return t*t*(3-2*t); };
 const pose = (cel,tilt=0,width=1,lift=0,drag=1) => ({cel,tilt,width,lift,drag});

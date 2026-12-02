@@ -185,7 +185,8 @@ export class Expedition extends Game {
     Object.assign(duel.p,worldToDuel(frame,this.player.x,this.player.y));
     boss.x=boss.prevX=spawn.x;
     boss.y=boss.prevY=spawn.y;
-    boss.r=duelHeights[duel.id]*frame.scale/2;
+    duel.arenaScale=frame.scale;
+    boss.r=duelHeights[duel.id]/2;
     this.boss.firstArrival=firstArrival;this.boss.introLength=duration;
     this.boss.timer=T.boss.intro-duration;this.boss.recovery=duration+.3;
     return true;

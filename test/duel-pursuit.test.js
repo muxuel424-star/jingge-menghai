@@ -6,7 +6,7 @@ import { advanceDuelStage,duelFrame,duelToWorld } from '../src/sim/systems/duel-
 import { makeDuelRoom } from '../src/data/duel-rooms.js';
 import { Terrain } from '../src/sim/terrain.js';
 
-test('a phase retreat follows world geometry without snapping or attacking a remote swimmer',()=>{
+test('a phase retreat follows world geometry inside the painting without snapping or interrupting the fight',()=>{
   const dt=1/60;
   for(let id=0;id<5;id++){
     const scene=makeDuelRoom(id),terrain=new Terrain(scene),d=createDuel(id);
@@ -24,9 +24,10 @@ test('a phase retreat follows world geometry without snapping or attacking a rem
         traveled+=step;
         traces=Math.max(traces,boss.wakes?.length??0);
       }
-      assert.ok(traveled>900&&traces>=2,id+' has an active multi-screen pursuit');
-      assert.equal(d.zoneIndex,phase-1);
-      assert.equal(d.waiting,true);assert.equal(boss.attack,null);
+      assert.ok(traveled>420&&traces>=1,id+' crosses the same room with a pursuit wake');
+      assert.ok(Math.hypot(boss.x-scene.phaseAnchors[phase-2].x,boss.y-scene.phaseAnchors[phase-2].y)<1);
+      assert.equal(d.zoneIndex,0);assert.equal(d.phase,phase);
+      assert.equal(d.waiting,false);assert.equal(boss.attack,null);
     }
   }
 });

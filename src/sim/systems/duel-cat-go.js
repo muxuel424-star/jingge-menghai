@@ -47,7 +47,7 @@ function tickLoom(s,dt,input) {
   if(s.age>=s.span)stage(s,'rest',.88);
 }
 
-const roofBells=[{x:259,y:224},{x:478,y:365},{x:700,y:218}];
+const roofBells=[{x:440,y:94},{x:218,y:432},{x:426,y:466}];
 function chimeDestination(start,aim) {
   const angle=Math.atan2(aim.y-start.y,aim.x-start.x);
   const dx=Math.cos(angle),dy=Math.sin(angle);
@@ -69,6 +69,7 @@ function aimChime(s,followUp) {
 function startChime(s) {
   s.chime={bells:roofBells,passes:s.phase===1?1:2};
   s.b.x=s.p.x<W/2?W-68:68;s.b.y=s.p.y>H/2?H-94:93;
+  s.fitActor?.(s.b);
   aimChime(s,false);
 }
 function tickChime(s,dt) {

@@ -1,6 +1,7 @@
 import {W,H,clamp,lerp} from '../sim/systems/duel-common.js';
 import {bossBar} from '../data/duel-beats.js';
 import {text} from '../data/dialogue.js';
+import {duelFrame,duelToWorld} from '../sim/systems/duel-stage.js';
 
 export {BEAT} from '../data/duel-beats.js';
 const TAU=Math.PI*2,keys=['grok','qwen','gemini','zhipu','claude'];
@@ -11,7 +12,7 @@ const roomGreys=new WeakMap();
 export function greyRoom(room){
   let grey=roomGreys.get(room);
   if(!grey){
-    grey=document.createElement('canvas');grey.width=Math.min(room.naturalWidth||W,1920);grey.height=Math.round(grey.width*H/W);
+    grey=document.createElement('canvas');grey.width=room.naturalWidth||room.width||W;grey.height=room.naturalHeight||room.height||H;
     const ctx=grey.getContext('2d');ctx.filter='grayscale(1) brightness(.55)';ctx.drawImage(room,0,0,grey.width,grey.height);
     roomGreys.set(room,grey);
   }
@@ -71,20 +72,30 @@ export function sceneWash(c,s,d,loss=0,player=s.p){
   c.fillStyle=vignette;c.fillRect(0,0,W,H);
   c.fillStyle='rgba(4,9,15,'+eased((loss-.36)/.4)+')';c.fillRect(0,0,W,H);
 }
-export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true){
+export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true,camera){
   const left=s.score?.phaseLeft??0;if(left<=0)return;
   const t=1.2-left,still=s.score.phasePose;
+  let x=still.x,y=still.y;
+  if(camera){
+    const world=duelToWorld(duelFrame(camera.scene,s),x,y);
+    x=camera.screenX(world.x);y=camera.screenY(world.y);
+  }
   c.save();
   if(t<.4){
-    if(room)c.drawImage(greyRoom(room),0,0,W,H);
+    if(room){
+      const grey=greyRoom(room);
+      if(camera)c.drawImage(grey,camera.screenX(0),camera.screenY(0),grey.width*camera.scale,grey.height*camera.scale);
+      else c.drawImage(grey,0,0,W,H);
+    }
     c.fillStyle='#10233174';c.fillRect(0,0,W,H);
-    c.save();c.filter='brightness(0.18)';actors.draw(c,s,still.x,still.y,1,s.score.phaseAt,3);c.restore();
+    c.save();c.translate(x,y);c.scale(camera?.scale??1,camera?.scale??1);
+    c.filter='brightness(0.18)';actors.draw(c,s,0,0,1,s.score.phaseAt,3,1);c.restore();
   }else{
     const u=eased((t-.4)/.8);
     if(clip?.readyState>=2&&!reduced){c.globalAlpha=.68*(1-u);c.drawImage(clip,0,0,W,H);}
     c.globalAlpha=.55*(1-u);c.fillStyle=phaseInk[s.id];c.fillRect(0,0,W,H);
     c.globalAlpha=1-u;c.strokeStyle=s.accent;c.lineWidth=3+12*(1-u);
-    c.beginPath();c.ellipse(still.x,still.y,5+u*W,4+u*H,0,0,TAU);c.stroke();
+    c.beginPath();c.ellipse(x,y,5+u*W,4+u*H,0,0,TAU);c.stroke();
   }
   if(!captions){c.restore();return;}
   c.globalAlpha=Math.min(1,left*7);
@@ -92,8 +103,8 @@ export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true){
   const line=text('boss.'+keys[s.id]+'.phase'+s.phase);
   if(line){c.strokeText(line,W/2,H*.75);c.fillText(line,W/2,H*.75);}
   c.font='bold 15px "Microsoft YaHei UI",sans-serif';c.fillStyle=s.accent;
-  const name=bossBar(s).phaseLabel,y=H*.75+(line?29:0);
-  c.strokeText(name,W/2,y);c.fillText(name,W/2,y);
+  const name=bossBar(s).phaseLabel,labelY=H*.75+(line?29:0);
+  c.strokeText(name,W/2,labelY);c.fillText(name,W/2,labelY);
   c.restore();
 }
 export function drawVictory(c,s,actors,hero,screen=s){
@@ -103,7 +114,7 @@ export function drawVictory(c,s,actors,hero,screen=s){
   c.save();c.fillStyle='rgba(8,18,33,'+(.44*enter*(1-eased((t-2.42)/.38)))+')';c.fillRect(0,0,W,H);
   if(swallow<1){
     c.save();c.translate(x,y);const size=(1+enter*.82)*(1-swallow);c.scale(size,size);
-    actors.draw(c,s,0,0,1,t,5);c.restore();
+    actors.draw(c,s,0,0,1,t,5,1);c.restore();
   }
   const heroX=lerp(screen.p.x,x-57,bite),heroY=lerp(screen.p.y,y,bite);
   hero(heroX,heroY,88+82*enter,clamp((t-.20)/1.0,0,.999));

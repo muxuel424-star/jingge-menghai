@@ -8,7 +8,7 @@ const settings={
 export const roomDeviceReach=92;
 export function roomDeviceReady(game,device){
   const b=game.boss,s=b?.duel;
-  return Boolean(s&&!b.down&&!s.travel&&device.zone===(s.zoneIndex??0)&&
+  return Boolean(s&&!b.down&&!s.travel&&
     game.time>=(b.roomDeviceUses?.[device.id]?.readyAt??0));
 }
 // Keep the clocks on this particular encounter so retreat, retry and loading an old save start cleanly.

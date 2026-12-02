@@ -1,5 +1,5 @@
 import {chargingContact,chargeStopped} from './duel-contact.js';
-import {duelBodyScale} from './duel-pose.js';
+import {duelActorScale} from './duel-pose.js';
 import {W,H,nearProp,nearCord,firstCover,barrierEdge,contactTime,insideStage,fieldHalfWidth,stoneImpactRadius,clamp,dist,lerp,segment,bell,bells,plates,eaves,strings,grid,tile,COLS,ROWS,stage,say,sound,spark,hurt,wound,opening} from './duel-common.js';
 import {startRunnerPotter,tickRunnerPotter} from './duel-runner-potter.js';
 import {startCatGo,tickCatGo} from './duel-cat-go.js';
@@ -7,9 +7,10 @@ import {tickHarp,harpSoloBeat} from './duel-harp.js';
 import {updateBeats,phaseCut} from '../../data/duel-beats.js';
 export {W,H,clamp,dist,lerp,segment,bell,bells,plates,eaves,strings,grid,tile} from './duel-common.js';
 const accents=['#ffd476','#94dfff','#e2a4ff','#ffe3a6','#ffe8a0'];
-export const tailReach=110*duelBodyScale;
-export function fanOrigin(b){
-  return {x:b.x+b.dir*24*duelBodyScale,y:b.y-4*duelBodyScale};
+export const tailReach=s=>110*duelActorScale(s);
+export function fanOrigin(s){
+  const b=s.b,scale=duelActorScale(s);
+  return {x:b.x+b.dir*24*scale,y:b.y-4*scale};
 }
 export function createDuel(id){
   return {
@@ -46,12 +47,12 @@ function qwen(s,dt){
   const b=s.b,p=s.p;b.x=480+Math.sin(s.time*.58)*90;b.y=261+Math.sin(s.time*.93)*23;b.dir=p.x>b.x?1:-1;
   if(s.step==='rest'&&s.age>=s.span){
     s.rain=s.phase===3&&s.turn%3===2;s.turn++;
-    const hand=fanOrigin(b);s.angle=Math.atan2(p.y-hand.y,p.x-hand.x);
+    const hand=fanOrigin(s);s.angle=Math.atan2(p.y-hand.y,p.x-hand.x);
     stage(s,s.rain?'kilnTell':'fanTell',s.rain?1.12:.85);sound(s,'ceramic');
   }else if((s.step==='fanTell'||s.step==='kilnTell')&&s.age>=s.span){
     if(s.rain){for(let j=0;j<14;j++){const x=30+j*69;shard(s,x,-8-(j%3)*20,Math.PI/2,248,{rain:true})}}
     else {
-      const hand=fanOrigin(b);
+      const hand=fanOrigin(s);
       for(const a of [-.76,-.48,-.24,.24,.48,.76])shard(s,hand.x,hand.y,s.angle+a,235,{returns:s.phase>=2});
     }
     sound(s,'slice');stage(s,'rest',s.rain?2.6:1.65);
@@ -108,7 +109,7 @@ function gemini(s){
     if(u>=1){s.b.dir=s.aim.x>a.x?1:-1;stage(s,'tailTell',.65);sound(s,'glass')}
   }else if(s.step==='tailTell'&&s.age>=s.span){stage(s,'tail',.44);sound(s,'slice')}
   else if(s.step==='tail'){
-    if(nearProp(s,s.b,tailReach)&&(s.p.x-s.b.x)*s.b.dir>=-8)hurt(s,16);
+    if(nearProp(s,s.b,tailReach(s))&&(s.p.x-s.b.x)*s.b.dir>=-8/(s.arenaScale??1))hurt(s,16);
     if(s.age>=s.span)stage(s,'rest',.82);
   }
 }
@@ -265,6 +266,7 @@ export function tickDuel(s,dt,{player,phase,bite,biteId,sing:singNow,stunned,cov
   }
   // Only a counter that actually connects spends this bite. An active jaw can
   // enter a bell or sever a moving knot several ticks after the button press.
+  s.fitActor?.(s.b);
   if(biteNow&&(s.biteSpent||biteProp(s))&&biteId!=null)s.lastBite=biteId;
   if(singNow&&insideStage(s.p))sing(s);
   updateBeats(s,dt);

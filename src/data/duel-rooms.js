@@ -31,115 +31,54 @@ export const ROOM_ART = [
   }},
 ];
 
+// Gameplay landmarks are measured on the 960 × 540 choreography reference.
+// The background and its collision contours use the exact native image bounds.
 const rooms=[
-  {
-    name:'沉水校场', size:[4160,1450], doors:[[118,792],[4032,824]],
-    roof:[[0,245],[520,170],[1060,95],[1630,56],[2360,82],[2790,175],[3520,170],[4160,270]],
-    floor:[[0,1180],[740,1330],[1320,1240],[1930,1380],[2750,1200],[3350,1340],[4160,1260]],
-    zones:[['铜门起跑台',235,515],['悬钟高桥',1580,225],['沉水终点台',2910,535]],
-    via:[[],[[1270,750],[1470,552]],[[2680,520],[2840,685]]],
-    devices:[['gong',235,350],['gong',710,140],['gong',300,365]],
-    ledges:[
-      ['beam',110,422,520,38],['roof',565,385,390,124],['steps',900,1065,260,175,1],
-      ['steps',1050,260,250,180],['beam',1140,914,475,48],['roof',1550,870,600,130],
-      ['steps',1700,785,290,155],['beam',1820,144,600,58],['beam',2360,803,420,49],
-      ['steps',2460,132,250,172,1],['roof',2710,1030,420,130],['steps',3050,1090,267,181],
-      ['beam',3110,433,500,42],['roof',3650,1066,390,119],['steps',3770,335,270,175,1],
-    ],
-  },
-  {
-    name:'青花窑心',size:[3080,2440],doors:[[115,572],[1760,2090]],
-    roof:[[0,175],[650,83],[1150,150],[1940,90],[2580,148],[3080,255]],
-    floor:[[0,2160],[700,2335],[1320,2360],[1910,2290],[2500,2130],[3080,1950]],
-    zones:[['碎瓷装窑口',205,300],['倒扣釉室',1780,800],['窑底冷却池',600,1640]],
-    via:[[],[[1390,610],[1600,840]],[[2040,1420],[1770,1620],[1610,1830]]],
-    devices:[['sluice',275,382],['sluice',685,175],['sluice',315,335]],
-    ledges:[
-      ['plate',123,214,340,91],['urn',735,147,215,140],['bowl',310,875,600,175],
-      ['plate',1000,1000,410,220,1],['urn',1400,365,185,112],['plate',1630,442,385,186],
-      ['bowl',1990,625,530,155],['urn',2740,700,168,119],['plate',2720,1160,315,160,1],
-      ['bowl',2280,1385,540,190],['bowl',1470,1320,355,104],['urn',430,1390,235,170],
-      ['plate',810,1432,420,185,1],['bowl',890,2200,480,133],['urn',1940,1950,190,135],
-    ],
-  },
-  {
-    name:'悬晶屋脊',size:[3390,2200],doors:[[107,1615],[3235,430]],
-    roof:[[0,195],[510,102],[1350,155],[1770,78],[2400,48],[3020,72],[3390,148]],
-    floor:[[0,2070],[740,2110],[1290,1940],[1880,2005],[2580,1770],[3390,1510]],
-    zones:[['倾覆檐廊',185,1300],['双脊风井',1250,720],['悬晶冠顶',2230,185]],
-    via:[[],[[1080,1510],[1170,1190]],[[2100,955],[2240,650]]],
-    devices:[['lens',380,165],['lens',255,340],['lens',690,160]],
-    ledges:[
-      ['eave',65,1060,690,165],['spire',790,978,230,210],['eave',330,1840,690,190],
-      ['arch',1020,1735,250,180],['eave',1265,1440,560,158,1],['eave',1370,532,600,149,1],
-      ['spire',1515,310,200,185],['arch',1900,1290,240,171],['spire',2010,400,160,212],
-      ['eave',2250,900,635,142,1],['arch',2340,68,210,97],['spire',2750,55,133,112],
-      ['eave',2890,880,427,116],['spire',2820,1295,220,220],
-    ],
-  },
-  {
-    name:'天元冷铸场',size:[3650,2090],doors:[[104,500],[3490,580]],
-    roof:[[0,144],[910,61],[1480,178],[2080,83],[2600,100],[3100,65],[3650,187]],
-    floor:[[0,1850],[680,1760],[1280,1970],[2030,2020],[2730,1830],[3650,1740]],
-    zones:[['墨棋横梁',200,230],['熔井棋盘',1430,1110],['白子铸台',2470,305]],
-    via:[[],[[1190,570],[1265,855],[1410,1010]],[[2480,1210],[2605,940]]],
-    devices:[['press',245,360],['press',690,340],['press',245,155]],
-    ledges:[
-      ['plinth',345,811,385,140],['tower',790,790,238,282],['stone',890,81,193,111],
-      ['plinth',1110,230,320,132],['tower',1360,515,241,252],['plinth',1290,1460,105,122],
-      ['stone',1640,870,210,132],['plinth',1770,1680,530,154],['tower',2010,630,235,280],
-      ['plinth',2380,1500,350,130],['tower',2650,970,210,245],['plinth',2940,928,385,145],
-      ['stone',3120,160,192,107],['plinth',3330,1110,245,135],
-    ],
-  },
-  {
-    name:'鲸骨琴殿',size:[2990,2370],doors:[[109,600],[1660,2010]],
-    roof:[[0,163],[480,83],[1100,156],[1630,75],[2190,91],[2990,208]],
-    floor:[[0,2070],[680,2250],[1230,2275],[1970,2140],[2510,2080],[2990,1860]],
-    zones:[['肋骨门廊',200,335],['七弦回声厅',1590,805],['深处共鸣腔',490,1530]],
-    via:[[],[[1350,675],[1450,870]],[[1940,1420],[1600,1495],[1460,1680]]],
-    devices:[['harp',275,356],['harp',660,172],['harp',280,360]],
-    ledges:[
-      ['rib',170,890,252,500],['tusk',630,926,230,337],['crown',770,165,305,133],
-      ['rib',1130,1010,215,359],['crown',1220,329,330,180],['tusk',1670,292,266,460,1],
-      ['crown',2110,576,300,170],['rib',2565,965,217,430,1],['tusk',2210,1390,250,480],
-      ['tusk',1650,1735,225,263,1],['crown',725,1320,410,170],['rib',180,1580,173,367],
-      ['crown',570,2095,430,149],['tusk',2570,380,180,320],
-    ],
-  },
+  { name:'沉水校场',width:1672,
+    doors:[[60,235],[894,253]],spawn:[150,249],device:['gong',618,344],
+    anchors:[[300,245],[696,325]],hulls:['steps','beam'],
+    roof:[[0,62],[115,24],[425,14],[712,15],[885,29],[960,67]],
+    floor:[[0,463],[112,491],[490,514],[838,495],[960,466]] },
+  { name:'青花窑心',width:1671,
+    doors:[[34,274],[924,276]],spawn:[108,304],device:['sluice',336,308],
+    anchors:[[300,238],[668,287]],hulls:['urn'],
+    roof:[[0,211],[80,106],[190,54],[335,32],[480,32],[629,32],[777,52],[875,99],[960,211]],
+    floor:[[0,339],[82,424],[200,477],[350,499],[480,507],[650,498],[777,474],[884,417],[960,340]] },
+  { name:'悬晶屋脊',width:1672,
+    doors:[[94,169],[873,411]],spawn:[155,153],device:['lens',505,214],
+    anchors:[[325,197],[726,256]],hulls:['eave','spire','arch'],
+    roof:[[0,40],[140,22],[342,24],[563,17],[768,26],[960,80]],
+    floor:[[0,482],[158,504],[373,524],[707,523],[860,515],[960,499]] },
+  { name:'天元冷铸场',width:1671,
+    doors:[[61,267],[902,271]],spawn:[134,296],device:['press',566,314],
+    anchors:[[320,304],[644,255]],hulls:['plinth','rail'],
+    roof:[[0,30],[138,14],[483,12],[817,14],[960,30]],
+    floor:[[0,500],[214,505],[476,502],[759,505],[960,500]] },
+  { name:'鲸骨琴殿',width:1672,
+    doors:[[69,285],[891,277]],spawn:[108,302],device:['harp',581,352],
+    anchors:[[328,258],[657,341]],hulls:['crown'],
+    roof:[[0,81],[110,36],[280,17],[496,13],[731,20],[857,41],[960,87]],
+    floor:[[0,432],[102,490],[232,521],[454,532],[695,516],[875,491],[960,440]] },
 ];
 
-// Cover sits inside each fighting court. The wider buildings outside the courts
-// shape the transit lanes and can also be rounded from above or below.
-const covers=[
-  [['steps',58,57,144,81],['beam',615,420,211,42],['roof',675,57,169,69]],
-  [['urn',34,398,112,70],['plate',606,411,178,68,1],['bowl',731,47,160,70]],
-  [['eave',63,413,225,57],['spire',713,310,115,102],['arch',44,57,126,77]],
-  [['plinth',63,59,132,70],['tower',772,290,95,137],['stone',633,392,141,73]],
-  [['tusk',64,55,67,124],['crown',696,381,185,78],['rib',79,311,84,108]],
-];
-const point=([x,y])=>({x,y});
 export function cutBounds(points){
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   return {x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
 }
 export function makeDuelRoom(index,baseScene={}){
-  const room=rooms[index], [width,height]=room.size;
-  const duelZones=room.zones.map(([name,x,y],i)=>({name,x,y,w:960,h:540,scale:1,
-    approach:i?[...room.via[i].map(point),{x:x+480,y:y+270}]:[]}));
-  const stageCover=duelZones.map((zone,i)=>{
-    const [cut,x,y,w,h,flip]=covers[index][i];return [cut,zone.x+x,zone.y+y,w,h,flip];
+  const room=rooms[index],width=room.width,height=941,scale=width/960;
+  const frame={name:room.name,x:0,y:(height-540*scale)/2,w:width,h:540*scale,scale};
+  const world=([u,v])=>({x:u*scale,y:frame.y+v*scale});
+  const profile=coords=>coords.map(([u,v])=>[u*scale,v*height/540]);
+  const solids=room.hulls.map(cut=>{
+    const shape=ROOM_ART[index].cuts[cut],source=cutBounds(shape);
+    const points=shape.map(([u,v])=>({x:u*width,y:v*height}));
+    const x=source.x*width,y=source.y*height,w=source.w*width,h=source.h*height;
+    return {id:'room-'+index+'-'+cut,cut,source,x,y,w,h,points,aabb:{left:x,right:x+w,top:y,bottom:y+h}};
   });
-  const solids=[...room.ledges,...stageCover].map(([cut,x,y,w,h,flip],i)=>{
-    const shape=ROOM_ART[index].cuts[cut], source=cutBounds(shape);
-    const points=shape.map(([u,v])=>({x:x+(flip?1-(u-source.x)/source.w:(u-source.x)/source.w)*w,y:y+(v-source.y)/source.h*h}));
-    return {id:'room-'+index+'-ledge-'+i,cut,source,x,y,w,h,flip:Boolean(flip),points,coverZone:i>=room.ledges.length?i-room.ledges.length:null,
-      aabb:{left:x,right:x+w,top:y,bottom:y+h}};
-  });
-  const roomDevices=room.devices.map(([kind,u,v],i)=>({id:'room-'+index+'-device-'+i,kind,zone:i,x:duelZones[i].x+u,y:duelZones[i].y+v}));
+  const [kind,u,v]=room.device;
   return {...baseScene,name:room.name,layer:'boss',roomIndex:index,width,height,shape:'rect',solids,
-    roof:room.roof,floor:room.floor,duelZones,roomDevices,safePoints:[],instruments:[],mainPath:[],
-    spawn:{x:duelZones[0].x+175,y:duelZones[0].y+269},
-    portals:room.doors.map((p,i)=>({kind:i?'exit':'retreat',...point(p)}))};
+    roof:profile(room.roof),floor:profile(room.floor),duelZones:[frame],phaseAnchors:room.anchors.map(world),
+    roomDevices:[{id:'room-'+index+'-'+kind,kind,...world([u,v])}],safePoints:[],instruments:[],mainPath:[],
+    spawn:world(room.spawn),portals:room.doors.map((p,i)=>({kind:i?'exit':'retreat',...world(p)}))};
 }
-

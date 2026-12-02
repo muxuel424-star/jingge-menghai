@@ -21,8 +21,7 @@ export class Camera {
   let zoom=1/(1+p.tier*CAMERA.tierZoom);
   if(game.exploration)zoom=Math.min(zoom,1/(1+Math.max(0,p.r-T.player.radius)*.0055));
   if(game.evolutionTimer>0)zoom*=1+Math.sin((1-game.evolutionTimer/1.2)*Math.PI)*.08;
-  // The encounter occupies real world space. Keep the swimmer and the part
-  // of the attack they can dodge readable while moving between chambers.
+  // Keep the swimmer readable as the camera follows a fight across the room.
   if(game.boss?.duel)zoom=Math.max(.82,Math.min(1,zoom));
   const altitude=scene.openWater&&p.airborne?Math.max(0,scene.waterline-p.y):0;
   const launched=Boolean(p.jetAssist);
@@ -43,12 +42,17 @@ export class Camera {
   if(Math.abs(ty-this.y)>stayY)this.y+=(ty-this.y-Math.sign(ty-this.y)*stayY)*yEase;
   const hw=VIEW.w/2/this.scale,hh=VIEW.h/2/this.scale;
   this.x=scene.width<2*hw?scene.width/2:Math.max(hw,Math.min(scene.width-hw,this.x));
-  this.y=scene.height<2*hh?scene.height/2:Math.max(hh+CAMERA.top,Math.min(scene.height-hh,this.y));
+  const top=game.boss?.duel?0:CAMERA.top;
+  this.y=scene.height<2*hh?scene.height/2:Math.max(hh+top,Math.min(scene.height-hh,this.y));
   if(scene.openWater&&game.region===3&&game.biome?.eventUntil>game.time)
     this.impulse(3.5*(game.biome.eventUntil-game.time)/3);
   this.shake*=Math.exp(-dt*12);
   this.sx=Math.sin(this.clock*83)*this.shake*settings.shake;
   this.sy=Math.sin(this.clock*97+.7)*this.shake*.65*settings.shake;
+  if(game.boss?.duel){
+   this.sx=Math.max((this.x+hw-scene.width)*this.scale,Math.min((this.x-hw)*this.scale,this.sx));
+   this.sy=Math.max((this.y+hh-scene.height)*this.scale,Math.min((this.y-hh)*this.scale,this.sy));
+  }
  }
  begin(c){c.save();c.translate(VIEW.w/2+this.sx,VIEW.h/2+this.sy);c.scale(this.scale,this.scale);c.translate(-this.x,-this.y);}
  end(c){c.restore();}

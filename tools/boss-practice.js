@@ -6,13 +6,15 @@ function createFight(id,phase=1){
   const sim=new PracticeDuel.Expedition().start();
   sim.loadSea(id);sim.enterBoss();sim.diveTimer=0;sim.transit=null;
   const boss=sim.boss,duel=boss.duel;
-  duel.zoneIndex=phase-1;duel.phase=boss.phase=phase;
+  duel.zoneIndex=0;duel.phase=boss.phase=phase;
   boss.timer=PracticeDuel.TUNING.boss.intro;boss.recovery=0;
   boss.hp=boss.maxHp*[1,.65,.32][phase-1];duel.phraseSize=phase===3?3:2;
   if(id===1&&phase===3)duel.turn=2;
   const zone=PracticeDuel.duelFrame(sim.scene,duel);
-  const start=phase===1?sim.scene.spawn:PracticeDuel.duelToWorld(zone,175,269);
-  sim.place(start);
+  const anchor=sim.scene.phaseAnchors[phase-2];
+  if(anchor)Object.assign(duel.b,PracticeDuel.worldToDuel(zone,anchor.x,anchor.y));
+  const approach=anchor&&{x:anchor.x-150,y:anchor.y};
+  sim.place(approach&&!sim.terrain.contains(approach.x,approach.y,sim.player.r)?approach:sim.scene.spawn);
   Object.assign(duel.p,PracticeDuel.worldToDuel(zone,sim.player.x,sim.player.y));
   Object.assign(boss,PracticeDuel.duelToWorld(zone,duel.b.x,duel.b.y));
   boss.prevX=boss.x;boss.prevY=boss.y;sim.blockHeld=false;
@@ -104,7 +106,7 @@ function render(c,fight,imgs){
   c.save();if(zoom)PracticeDuel.applyCamera(c,shot);cam.begin(c);
   PracticeDuel.drawRoomWater(c,sim,cam,sim.time,ink);
   PracticeDuel.drawRoomArchitecture(c,sim,cam,sim.time,ink);
-  PracticeDuel.drawEncounterFixtures(c,sim,cam,ink);
+  PracticeDuel.drawEncounterFixtures(c,sim);
   PracticeDuel.oceanPortals(c,sim,cam,sim.time);
   PracticeDuel.drawDuel(c,sim,imgs.duelActors,alpha);
   if(!s.endT)drawHero(c,sim,imgs,alpha);
@@ -116,13 +118,7 @@ function render(c,fight,imgs){
     if(clip&&!reduced&&(clip._state!==s||clip._stamp!==s.score.phaseAt)){
       clip._state=s;clip._stamp=s.score.phaseAt;clip.currentTime=0;clip.play().catch(()=>{});
     }
-    if(fight.freeze?.at!==s.score.phaseAt){
-      const snapshot=document.createElement('canvas');
-      snapshot.width=c.canvas.width;snapshot.height=c.canvas.height;
-      snapshot.getContext('2d').drawImage(c.canvas,0,0);
-      fight.freeze={at:s.score.phaseAt,snapshot};
-    }
-    PracticeDuel.drawPhaseScene(c,s,imgs.duelActors,fight.freeze.snapshot,clip,reduced);
+    PracticeDuel.drawPhaseScene(c,s,imgs.duelActors,ink,clip,reduced,true,cam);
   }
   if(s.endT)PracticeDuel.drawVictory(c,s,imgs.duelActors,(x,y,h,u)=>{
     const f=Math.min(5,Math.floor(u*6));atlasFrame(c,imgs.bite,f%3,Math.floor(f/3),3,2,x,y,h);
@@ -187,8 +183,7 @@ function hud(){
   el('phaseDesc').textContent=phaseLabels[b.phase-1]+'　'+designs[g.id].stages[b.phase-1];
   const extra=g.ringCool>0?'　·　钟恢复 '+g.ringCool.toFixed(1)+' 秒':g.id===4?'　·　乐句 '+g.phrase.length+' / '+g.phraseSize:'';
   el('resource').textContent='冲刺 '+Math.round(p.dash)+'%　·　鲸歌 '+(p.songCharge>=1?'就绪':Math.round(p.songCharge*100)+'%')+'　·　机制反击 '+g.counter+' 次'+extra;
-  const destination=sim.scene.duelZones[g.travel?g.travel.to:g.zoneIndex].name;
-  el('status').textContent=mode==='running'?(g.travel||g.waiting?'跟随水流标记前往'+destination:g.tipT>0?g.tip:PracticeDuel.duelGuide(g)):'';
+  el('status').textContent=mode==='running'?(g.tipT>0?g.tip:PracticeDuel.duelGuide(g)):'';
   el('pause').disabled=!['running','paused'].includes(mode);el('pause').textContent=mode==='paused'?'继续':'暂停';
 }
 function overlay(){
