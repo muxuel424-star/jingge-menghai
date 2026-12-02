@@ -1,5 +1,7 @@
 import { describeSolid } from './terrain-art.js';
 import { floorAt, Terrain } from '../sim/terrain.js';
+import { drawShoreDetails, paintShoreSprite } from './shore-details.js';
+import { drawDeepDetails } from './deep-details.js';
 
 const TAU=Math.PI*2;
 const columnSize=1600;
@@ -136,6 +138,7 @@ export class ChartDressing{
   if(scene.chart==null)return;
   if(!this.plans.has(scene))this.plans.set(scene,buildDressing(scene,this.art));
   const plan=this.plans.get(scene);
+  const region=scene.chart, variants=this.art.dressing?.[region], kelp=this.art.flora.get('kelp');
   // The world-view exporter uses the same camera visibility predicate with a
   // wider viewport, so culling works at both normal and atlas scales.
   for(const [col,cluster] of plan){
@@ -150,9 +153,13 @@ export class ChartDressing{
      glow.addColorStop(0,p.glow+'48');glow.addColorStop(1,p.glow+'00');
      c.fillStyle=glow;c.fillRect(-r,cy-r,2*r,2*r);
     }
-    const s=p.sprite;c.globalAlpha=p.opacity;
-    c.drawImage(s.image,s.x,s.y,s.w,s.h,-p.w*.5,top,p.w,p.h);
+    const s=p.sprite,variant=variants?.indexOf(s)??-1;c.globalAlpha=p.opacity;
+    if(region>2||!paintShoreSprite(c,p,region,time,variant,s===kelp)){
+     c.drawImage(s.image,s.x,s.y,s.w,s.h,-p.w*.5,top,p.w,p.h);
+    }
     c.restore();
+    if(region<3)drawShoreDetails(c,p,region,time,variant,scene);
+    else drawDeepDetails(c,p,region,time,variant,scene);
    }
   }
  }

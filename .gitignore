@@ -29,6 +29,7 @@
 !/tools/verify-room-backdrops.cjs
 !/tools/verify-v31-screen.cjs
 !/tools/capture-water-colors.cjs
+!/tools/capture-sea-vistas.cjs
 !/tools/audio-check.cjs
 !/tools/motion-check.cjs
 !/tools/architecture-check.cjs

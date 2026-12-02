@@ -3,13 +3,15 @@ import rain from '../../assets/side/v3/weather-rain.webp';
 import fog from '../../assets/side/v3/weather-fog.webp';
 import storm from '../../assets/side/v3/weather-storm.webp';
 import lighthouse from '../../assets/side/v3/lighthouse.webp';
+import stackArt from '../../assets/side/sea-charts/sea-stack.avif';
 import {paintedWaterline,tidalShelf} from './biome/fx.js';
+import {drawCoastline} from './biome/coastline.js';
 const tau=Math.PI*2;
 export async function loadSky(load){
-  const [a,b,c,d]=await Promise.all([rain,fog,storm,lighthouse].map(load));
-  return {rain:a,fog:b,storm:c,lighthouse:d};
+  const [a,b,c,d,stack]=await Promise.all([rain,fog,storm,lighthouse,stackArt].map(load));
+  return {rain:a,fog:b,storm:c,lighthouse:d,stack};
 }
-export function skyWeather(c,g,cam,t,art){
+export function skyWeather(c,g,cam,t,art,reduced=false){
   const s=g.surface;if(!s)return;
   const line=cam.screenY(paintedWaterline(g)),bottom=Math.min(VIEW.h,line+4);
   if(bottom<=0)return;
@@ -36,11 +38,34 @@ export function skyWeather(c,g,cam,t,art){
   const bolt=s.lightning,u=bolt?g.time-bolt.at:5;
   if(u>=0&&u<1.3){const x=cam.screenX(bolt.x);c.strokeStyle=u<1?'#fff4a88c':'#fffaf8';c.lineWidth=u<1?1:3;
     c.beginPath();c.moveTo(x-33,0);c.lineTo(x+5,bottom*.37);c.lineTo(x-15,bottom*.55);c.lineTo(x,bottom);c.stroke();}
-  // A low offshore ridge points along the voyage even in open water.
-  c.globalAlpha=.42;c.fillStyle='#387778';const x=VIEW.w*.84-Math.sin(cam.x*.00016)*140;
-  c.beginPath();c.moveTo(x-125,line);c.quadraticCurveTo(x-22,line-61,x+13,line-37);c.quadraticCurveTo(x+59,line-12,x+122,line);c.fill();
+  drawCoastline(c,g,cam,line,reduced?0:t);
   c.restore();
   tidalShelf(c,g,cam,t);
+}
+
+function birdsNest(c,x,y,hasEggs){
+  c.save();c.translate(x,y);
+  const shell=c.createLinearGradient(0,-6,0,15);
+  shell.addColorStop(0,'#826c4e');shell.addColorStop(.4,'#4a4039');shell.addColorStop(1,'#696044');
+  c.fillStyle=shell;c.beginPath();c.moveTo(-45,-2);
+  c.bezierCurveTo(-36,15,-16,18,9,16);c.quadraticCurveTo(34,15,46,-3);
+  c.bezierCurveTo(22,-13,-19,-12,-45,-2);c.fill();
+  c.lineCap='round';
+  for(let i=0;i<15;i++){
+    const side=i%2?1:-1,dx=side*(25+i%5*5);
+    c.strokeStyle=['#ae9873','#72624a','#cfb58b','#584b42'][i%4];c.lineWidth=1.4+i%3*.3;
+    c.beginPath();c.moveTo(dx+side*(3+i%4),-4+i%5*2);
+    c.quadraticCurveTo(dx*.64,6+i%5*1.9,-dx*.56,7+i%3*2);c.stroke();
+  }
+  if(hasEggs)for(let i=0;i<3;i++){
+    const ex=(i-1)*16,ey=-8+(i%2)*2;
+    c.save();c.translate(ex,ey);c.rotate((i-1)*.22);
+    const egg=c.createRadialGradient(-2,-3,1,0,0,10);
+    egg.addColorStop(0,'#fbf0ce');egg.addColorStop(.65,'#dfc99f');egg.addColorStop(1,'#998e78');
+    c.fillStyle=egg;c.beginPath();c.ellipse(0,0,6.1,8.6,0,0,tau);c.fill();
+    c.fillStyle='#98876d';c.fillRect(2.2,-2.1,1.15,1.2);c.fillRect(-2,.3,1.5,.8);c.restore();
+  }
+  c.restore();
 }
 export function drawCoastFeatures(c,g,cam,t,art){
   const s=g.surface,line=g.scene.waterline;
@@ -55,10 +80,12 @@ export function drawCoastFeatures(c,g,cam,t,art){
   }
   for(const tower of s.lighthouses){
     if(!cam.visible(tower.nestX,(line+tower.nestY)/2,580))continue;
-    const x=tower.nestX,y=tower.nestY,span=line-y;
-    c.save();c.globalAlpha=.64;c.fillStyle='#577e7d';c.beginPath();c.moveTo(x-40,y+15);c.lineTo(x-38,y+span*.24);c.lineTo(x-80,y+span*.41);c.lineTo(x-63,y+span*.62);c.lineTo(x-190,line+8);c.lineTo(x+98,line+8);c.lineTo(x+51,y+span*.57);c.lineTo(x+24,y+span*.50);c.lineTo(x+37,y+span*.31);c.lineTo(x+19,y+12);c.closePath();c.fill();c.restore();
-    c.fillStyle='#50453c';c.strokeStyle='#b29d75';c.beginPath();c.ellipse(x,y,50,12,0,0,tau);c.fill();c.stroke();
-    if(tower.nestReady<=g.time)for(let i=0;i<3;i++){c.fillStyle='#f4e8a4';c.beginPath();c.ellipse(x+(i-1)*16,y-8,6,9,0,0,tau);c.fill();}
+    const x=tower.nestX,y=tower.nestY,top=y+7,height=line+10-top;
+    const width=height*sky.stack.naturalWidth/sky.stack.naturalHeight;
+    // The crown of the asymmetric painting is 57% across. Anchor it to the
+    // existing nest and submerge the bottom edge in the swimmable channel.
+    c.drawImage(sky.stack,x-width*.57,top,width,height);
+    birdsNest(c,x,y,tower.nestReady<=g.time);
   }
   if(s.whales&&g.time-s.whales.at<6){
     const u=(g.time-s.whales.at)/6;

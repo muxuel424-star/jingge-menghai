@@ -3,6 +3,11 @@ import outcrop1 from '../../assets/side/sea-charts/outcrop-1.avif';
 import outcrop2 from '../../assets/side/sea-charts/outcrop-2.avif';
 import outcrop3 from '../../assets/side/sea-charts/outcrop-3.avif';
 import outcrop4 from '../../assets/side/sea-charts/outcrop-4.avif';
+import reefVista from '../../assets/side/sea-charts/vista-reef.avif';
+import wreckVista from '../../assets/side/sea-charts/vista-wreck.avif';
+import geodeVista from '../../assets/side/sea-charts/vista-geode.avif';
+import ventVista from '../../assets/side/sea-charts/vista-vents.avif';
+import boneVista from '../../assets/side/sea-charts/vista-whalefall.avif';
 import ledgeURL from '../../assets/side/sea-charts/ledge-life.avif';
 import dressingURL from '../../assets/side/sea-charts/landmark-dressing.avif';
 import dressingFrames from '../../assets/side/sea-charts/landmark-dressing.json';
@@ -24,13 +29,17 @@ function sprites(image, frames) {
 
 /** All cropped sprites share the original decoded atlas. */
 export async function loadHabitatArt(loadImage) {
- const [fishImage,floraImage,structureImage,giantImage,jadeImage]=await Promise.all([wildlife,plants,structures,giants,jade].map(loadImage));
- const [ledgeLife,dressingImage,...outcrops]=await Promise.all([ledgeURL,dressingURL,outcrop0,outcrop1,outcrop2,outcrop3,outcrop4].map(loadImage));
+ const [[fishImage,floraImage,structureImage,giantImage,jadeImage],
+   [ledgeLife,dressingImage,...outcrops],vistas]=await Promise.all([
+   Promise.all([wildlife,plants,structures,giants,jade].map(loadImage)),
+   Promise.all([ledgeURL,dressingURL,outcrop0,outcrop1,outcrop2,outcrop3,outcrop4].map(loadImage)),
+   Promise.all([reefVista,wreckVista,geodeVista,ventVista,boneVista].map(loadImage)),
+ ]);
  const w=jadeImage.width/3,h=jadeImage.height/2;
  const jadeFrames=Object.fromEntries(['shelf','ship','arches','crystal','vents','ribs'].map((key,i)=>[key,{x:i%3*w,y:Math.floor(i/3)*h,w,h}]));
  goldImage(fishImage);
  return {
-  ledgeLife,outcrops,dressing:dressingFrames.map(variants=>variants.map(frame=>({image:dressingImage,...frame}))),
+  ledgeLife,outcrops,vistas,dressing:dressingFrames.map(variants=>variants.map(frame=>({image:dressingImage,...frame}))),
   wildlife:sprites(fishImage,wildlifeFrames),
   flora:sprites(floraImage,plantFrames),
   structures:sprites(structureImage,structureFrames),

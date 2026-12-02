@@ -60,8 +60,8 @@ export class HabitatView {
   })??[];
   this.plans.set(scene,plan);return plan;
  }
- behind(c,g,cam,time){
-  this.dressing.draw(c,g.scene,cam,time);
+ behind(c,g,cam,time,reduced=false){
+  this.dressing.draw(c,g.scene,cam,reduced?0:time);
   for(const p of g.scene.outcrops??[]){
    if(!cam.visible(p.x+p.w/2,p.y+p.h/2,Math.max(p.w,p.h)/2))continue;
    c.drawImage(this.art.outcrops[g.region],p.sx,0,p.sw,p.sh,p.x,p.y,p.w,p.h);

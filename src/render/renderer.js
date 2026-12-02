@@ -43,6 +43,7 @@ import { loadSurfaceArt, drawSurfaceLife } from './surface-life.js';
 import { loadFacilityArt, drawSeaFacilities } from './sea-facilities.js';
 import { drawFixtureMounts } from './fixture-mounts.js';
 import { drawChartCurrents } from './chart-currents.js';
+import { drawSeaVistas } from './sea-vistas.js';
 import { canEat, fitsMouth } from '../sim/systems/feeding.js';
 import { frenzyActive } from '../sim/systems/frenzy.js';
 import { frenzyFlash } from './frenzy.js';
@@ -150,7 +151,7 @@ export class Renderer {
    if(hud)expeditionHUD(c,g,cam,null);this.metrics.drawMs=performance.now()-start;return;
   }
   this.frozenDuel=null;
-  if(g.scene.openWater){openBackdrop(c,g,cam,this.clock,this.backdrop);skyWeather(c,g,cam,this.clock,this.surfaceArt.sky);surfaceFoam(c,g,cam,this.clock);}
+  if(g.scene.openWater){openBackdrop(c,g,cam,this.clock,this.backdrop);skyWeather(c,g,cam,this.clock,this.surfaceArt.sky,reduced);surfaceFoam(c,g,cam,this.clock);}
   else if(duel){c.fillStyle='#0a1d29';c.fillRect(0,0,VIEW.w,VIEW.h);}
   else background(c,g,cam,this.clock,this.backdrop);
   const shot=duel&&(!duel.travel&&!duel.waiting||loss)?director(duel,{reduced,shake:this.settings.shake??1,loss}):null;
@@ -173,8 +174,9 @@ export class Renderer {
    drawTravelWakes(c,g,cam);
   }
   if(!duel){
-   this.habitats.behind(c,g,cam,this.clock);this.scenery.landmarks(c,g,cam,this.clock);
+   this.habitats.behind(c,g,cam,this.clock,reduced);this.scenery.landmarks(c,g,cam,this.clock);
    if(g.scene.chartCurrents)drawChartCurrents(c,g,cam);
+   if(g.scene.openWater)drawSeaVistas(c,g,cam,this.habitats.art.vistas,reduced?0:this.clock);
    if(g.scene.openWater)drawFixtureMounts(c,g,cam);
    this.terrain.draw(c,g.scene,cam,g.level.palette,g.scene.layer==='deep',this.settings.contrast);
    this.scenery.edges(c,g,cam,this.clock);this.habitats.edges(c,g,cam,this.clock);gates(c,g,cam);hazards(c,g,cam);
