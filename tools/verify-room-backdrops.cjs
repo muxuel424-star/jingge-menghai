@@ -32,20 +32,29 @@ async function run(){
         const frames=[],edgeDeltas=[];
         for(const point of locations){
           Object.assign(cam,{...point,scale:1,sx:0,sy:0});
-          draw();g.time+=.36;draw();
-          frames.push(r.canvas.toDataURL('image/jpeg',.9).split(',')[1]);
+          draw();g.time+=.36;
+          const paint=r.c.drawImage;
+          let edgePixels;
           if(point===locations[1]||point===pass){
-            const right=first.x+first.w+.16*(cam.x-a.x);
-            const x=Math.round(cam.screenX(right)*r.canvas.width/960);
-            if(x>2&&x<r.canvas.width-2){
-              const pixels=r.c.getImageData(x-1,0,2,r.canvas.height).data,deltas=[];
-              for(let y=0;y<r.canvas.height;y+=3){
-                const off=y*8;
-                deltas.push(Math.max(...[0,1,2].map(k=>Math.abs(pixels[off+k]-pixels[off+k+4]))));
-              }
-              deltas.sort((a,b)=>a-b);edgeDeltas.push(deltas[Math.floor(.5*deltas.length)]);
-            }
+            // Inspect the composited plate immediately before opaque fixtures,
+            // ropes and HUD are painted. These correctly have sharp silhouettes.
+            r.c.drawImage=function(...args){
+              paint.apply(this,args);
+              if(args.length!==5||!(args[0] instanceof HTMLCanvasElement)||args[3]!==first.w||args[4]!==first.h)return;
+              const m=this.getTransform(),x=Math.round((args[1]+args[3])*m.a+m.e);
+              if(x>2&&x<r.canvas.width-2)edgePixels=this.getImageData(x-1,0,2,r.canvas.height).data;
+            };
           }
+          try{draw();}finally{r.c.drawImage=paint;}
+          if(edgePixels){
+            const deltas=[];
+            for(let y=0;y<r.canvas.height;y+=3){
+              const off=y*8;
+              deltas.push(Math.max(...[0,1,2].map(k=>Math.abs(edgePixels[off+k]-edgePixels[off+k+4]))));
+            }
+            deltas.sort((a,b)=>a-b);edgeDeltas.push(deltas[Math.floor(.5*deltas.length)]);
+          }
+          frames.push(r.canvas.toDataURL('image/jpeg',.9).split(',')[1]);
         }
         const sheet=window.roomSheet??=document.createElement('canvas'),w=320,h=180,row=h+40;
         if(!id){sheet.width=5*w;sheet.height=row*5;}
