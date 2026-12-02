@@ -12,10 +12,10 @@ export function roomDeviceReady(game,device){
     game.time>=(b.roomDeviceUses?.[device.id]?.readyAt??0));
 }
 // Keep the clocks on this particular encounter so retreat, retry and loading an old save start cleanly.
-export function tickRoomDevices(game,dt,interact){
+export function tickRoomDevices(game,dt,interact,target=null){
   if(!interact||!game.scene.roomDevices||game.boss?.down)return;
   const p=game.player,b=game.boss;
-  const device=game.scene.roomDevices.find(d=>roomDeviceReady(game,d)&&Math.hypot(d.x-p.x,d.y-p.y)<=roomDeviceReach+p.r);
+  const device=game.scene.roomDevices.find(d=>(!target||d===target)&&roomDeviceReady(game,d)&&Math.hypot(d.x-p.x,d.y-p.y)<=roomDeviceReach+p.r);
   if(!device)return;
   const s=b.duel,rule=settings[device.kind];
   switch(device.kind){

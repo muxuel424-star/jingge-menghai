@@ -133,7 +133,8 @@ export function drawSeaFacilities(c,g,cam,time,assets,showPrompt){
  const near=showPrompt&&nearbyFacility(g);
  if(!near)return;
  const def=SEA_FACILITIES[near.kind],remaining=Math.max(0,near.readyAt-g.time);
- const hint=remaining>0?'冷却 '+Math.ceil(remaining)+' 秒':
+ const touch=c.canvas.hudViewport?.touch;
+ const hint=remaining>0?'冷却 '+Math.ceil(remaining)+' 秒':touch?'点按 · '+(actions[near.kind]??def.name):
   near.kind==='vault'?'咬击 · 打开货柜':near.kind==='jet'?'互动 · 喷流弹射':'E · '+(actions[near.kind]??def.name);
  c.save();c.font='bold 15px '+font;c.textAlign='center';
  const w=c.measureText(hint).width+20,y=near.y-76;

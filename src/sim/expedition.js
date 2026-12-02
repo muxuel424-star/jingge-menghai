@@ -261,8 +261,12 @@ export class Expedition extends Game {
       return;
     }
     const interact=this.input.interact&&!this.interactHeld;
+    const target=this.input.interactTarget;
+    this.input.interactTarget=null;
     this.interactHeld=Boolean(this.input.interact);
-    const door=interact&&this.doorTarget;
+    const door=target
+      ?target.kind==='portal'&&this.activePortals.includes(target.item)&&distance(target.item,this.player)<=E.doorRadius+this.player.r&&target.item
+      :interact&&this.doorTarget;
     if(door){this.startTransfer(door);return;}
     if(this.state==='DEEP')updateChartForage(this);
     const previousTime=this.time;
@@ -270,8 +274,13 @@ export class Expedition extends Game {
     super.tick(dt);
     if(this.deathScene)return;
     if(!this.ended)trackVoyage(this,dt);
-    if(!this.ended&&this.state==='DEEP'){tickBiome(this,this.time-previousTime,interact);tickSeaFacilities(this,interact&&!this.biome.passage);this.tickMissions();}
-    if(!this.ended&&this.state==='BOSS'&&this.boss.timer>=T.boss.intro)tickRoomDevices(this,this.time-previousTime,interact);
+    if(!this.ended&&this.state==='DEEP'){
+      tickBiome(this,this.time-previousTime,target?target.kind==='passage':interact,target);
+      tickSeaFacilities(this,target?target.kind==='facility':interact&&!this.biome.passage,target?.kind==='facility'?target.item:null);
+      this.tickMissions();
+    }
+    if(!this.ended&&this.state==='BOSS'&&this.boss.timer>=T.boss.intro)
+      tickRoomDevices(this,this.time-previousTime,target?target.kind==='roomDevice':interact,target?.item);
     if(this.tutorial)tickTraining(this);
   }
   buildMissionQueue(){

@@ -17,10 +17,11 @@ export function loadSeaFacilities(game){
   game.boneEcho=null;
 }
 
-export function nearbyFacility(game){
+export function nearbyFacility(game,target=null){
   const p=game.player;
   let nearest=null,best=Infinity;
   for(const f of game.facilities){
+    if(target&&f!==target)continue;
     const d=distance(p,f);
     if(d>=best||d>SEA_FACILITIES[f.kind].range||f.claimed)continue;
     if([.25,.5,.75].some(t=>game.terrain.contains(p.x+(f.x-p.x)*t,p.y+(f.y-p.y)*t,8,2)))continue;
@@ -57,7 +58,7 @@ function releaseSchool(game,site){
     else{site.school.push(fish);game.fish.push(fish);}
   }
 }
-export function tickSeaFacilities(game,interact){
+export function tickSeaFacilities(game,interact,target=null){
   const p=game.player;
   if(game.boneEcho&&game.time>=game.boneEcho.at){
     const echo=game.boneEcho;game.boneEcho=null;
@@ -65,9 +66,9 @@ export function tickSeaFacilities(game,interact){
     game.emit('facility.use',{kind:'boneLantern',x:echo.x,y:echo.y});
   }
   if(game.facilityScan&&game.facilityScan.until<=game.time)game.facilityScan=null;
-  const f=nearbyFacility(game);
+  const f=nearbyFacility(game,target);
   if(!f||f.readyAt>game.time)return;
-  if(f.kind==='vault'?p.biteWindow<=0:!interact)return;
+  if(f.kind==='vault'?p.biteWindow<=0&&!(target&&interact):!interact)return;
 
   f.lastUse=game.time;
   f.readyAt=game.time+(SEA_FACILITIES[f.kind].cooldown??0);

@@ -63,16 +63,16 @@ export function holdImpact(actors,s,reduced){
   if(actors.heldState===s&&actors.heldAt===at)return true;
   actors.heldState=s;actors.heldAt=at;return false;
 }
-export function sceneWash(c,s,d,loss=0,player=s.p){
-  if(s.phase>1){c.save();c.globalAlpha=s.phase===2?.065:.1;c.fillStyle=d.tint;c.fillRect(0,0,W,H);c.restore();}
-  if(d.flash){c.fillStyle='rgba(246,243,216,'+d.flash+')';c.fillRect(0,0,W,H);}
+export function sceneWash(c,s,d,loss=0,player=s.p,width=W){
+  if(s.phase>1){c.save();c.globalAlpha=s.phase===2?.065:.1;c.fillStyle=d.tint;c.fillRect(0,0,width,H);c.restore();}
+  if(d.flash){c.fillStyle='rgba(246,243,216,'+d.flash+')';c.fillRect(0,0,width,H);}
   if(!loss)return;
-  const vignette=c.createRadialGradient(player.x,player.y,24,player.x,player.y,Math.max(W,H)*.72);
+  const vignette=c.createRadialGradient(player.x,player.y,24,player.x,player.y,Math.max(width,H)*.72);
   vignette.addColorStop(0,'#38111a00');vignette.addColorStop(1,'rgba(113,12,30,'+d.vignette+')');
-  c.fillStyle=vignette;c.fillRect(0,0,W,H);
-  c.fillStyle='rgba(4,9,15,'+eased((loss-.36)/.4)+')';c.fillRect(0,0,W,H);
+  c.fillStyle=vignette;c.fillRect(0,0,width,H);
+  c.fillStyle='rgba(4,9,15,'+eased((loss-.36)/.4)+')';c.fillRect(0,0,width,H);
 }
-export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true,camera){
+export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true,camera,width=W){
   const left=s.score?.phaseLeft??0;if(left<=0)return;
   const t=1.2-left,still=s.score.phasePose;
   let x=still.x,y=still.y;
@@ -87,31 +87,31 @@ export function drawPhaseScene(c,s,actors,room,clip,reduced,captions=true,camera
       if(camera)c.drawImage(grey,camera.screenX(0),camera.screenY(0),grey.width*camera.scale,grey.height*camera.scale);
       else c.drawImage(grey,0,0,W,H);
     }
-    c.fillStyle='#10233174';c.fillRect(0,0,W,H);
+    c.fillStyle='#10233174';c.fillRect(0,0,width,H);
     c.save();c.translate(x,y);c.scale(camera?.scale??1,camera?.scale??1);
     c.filter='brightness(0.18)';actors.draw(c,s,0,0,1,s.score.phaseAt,3,1);c.restore();
   }else{
     const u=eased((t-.4)/.8);
-    if(clip?.readyState>=2&&!reduced){c.globalAlpha=.68*(1-u);c.drawImage(clip,0,0,W,H);}
-    c.globalAlpha=.55*(1-u);c.fillStyle=phaseInk[s.id];c.fillRect(0,0,W,H);
+    if(clip?.readyState>=2&&!reduced){c.globalAlpha=.68*(1-u);c.drawImage(clip,(width-W)/2,0,W,H);}
+    c.globalAlpha=.55*(1-u);c.fillStyle=phaseInk[s.id];c.fillRect(0,0,width,H);
     c.globalAlpha=1-u;c.strokeStyle=s.accent;c.lineWidth=3+12*(1-u);
-    c.beginPath();c.ellipse(x,y,5+u*W,4+u*H,0,0,TAU);c.stroke();
+    c.beginPath();c.ellipse(x,y,5+u*width,4+u*H,0,0,TAU);c.stroke();
   }
   if(!captions){c.restore();return;}
   c.globalAlpha=Math.min(1,left*7);
   c.textAlign='center';c.font='bold 21px "Microsoft YaHei UI",sans-serif';c.lineWidth=5;c.strokeStyle='#101c2ae8';c.fillStyle='#fff2d6';
   const line=text('boss.'+keys[s.id]+'.phase'+s.phase);
-  if(line){c.strokeText(line,W/2,H*.75);c.fillText(line,W/2,H*.75);}
+  if(line){c.strokeText(line,width/2,H*.75);c.fillText(line,width/2,H*.75);}
   c.font='bold 15px "Microsoft YaHei UI",sans-serif';c.fillStyle=s.accent;
   const name=bossBar(s).phaseLabel,labelY=H*.75+(line?29:0);
-  c.strokeText(name,W/2,labelY);c.fillText(name,W/2,labelY);
+  c.strokeText(name,width/2,labelY);c.fillText(name,width/2,labelY);
   c.restore();
 }
-export function drawVictory(c,s,actors,hero,screen=s){
+export function drawVictory(c,s,actors,hero,screen=s,width=W){
   const t=s.endT??0;if(t<=0||t>=2.8)return;
   const enter=eased(t/.44),bite=eased((t-.22)/.80),swallow=eased((t-.72)/.48);
-  const x=lerp(screen.b.x,596,enter),y=lerp(screen.b.y,258,enter);
-  c.save();c.fillStyle='rgba(8,18,33,'+(.44*enter*(1-eased((t-2.42)/.38)))+')';c.fillRect(0,0,W,H);
+  const x=lerp(screen.b.x,width/2+116,enter),y=lerp(screen.b.y,258,enter);
+  c.save();c.fillStyle='rgba(8,18,33,'+(.44*enter*(1-eased((t-2.42)/.38)))+')';c.fillRect(0,0,width,H);
   if(swallow<1){
     c.save();c.translate(x,y);const size=(1+enter*.82)*(1-swallow);c.scale(size,size);
     actors.draw(c,s,0,0,1,t,5,1);c.restore();

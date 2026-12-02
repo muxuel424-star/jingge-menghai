@@ -82,10 +82,13 @@ function startEvent(game){
   if(game.region===4){stopWhaleMigration(b);beginWhaleMigration(game);}
   game.emit('biome.event',{kind:e.kind,region:game.region,...b.focus});
 }
-function useDevice(game,device,dt){
+function useDevice(game,device,dt,tapped){
   const b=game.biome,p=game.player,i=game.region;
   if(device.coolUntil>game.time)return;
-  if(i===0||i===3){
+  if(tapped){
+    device.wheel=0;
+    device.biteId=p.biteId;
+  }else if(i===0||i===3){
     if(!game.input.bite){device.wheel=Math.max(0,device.wheel-dt*.5);return;}
     device.wheel+=dt*(i===0?1.8:2.5);
     if(device.wheel<(i===0?3:1))return;
@@ -126,7 +129,7 @@ export function sonarPulse(game){
   }
   award(game,1,n);game.emit('biome.sonar',{region:4,x:p.x,y:p.y});
 }
-export function tickBiome(game,dt,interact){
+export function tickBiome(game,dt,interact,target=null){
   const b=game.biome,p=game.player,t=game.time,i=game.region;
   if(!b||dt<=0)return;
   if(i===0)tickTide(game);
@@ -145,11 +148,11 @@ export function tickBiome(game,dt,interact){
     if(i===4&&rideWhaleWake(game,dt))award(game,2);
   }else if(b.migrant)stopWhaleMigration(b);
   if(b.bell?.until>t)attract(game,dt,b.bell,true);
-  for(const device of b.devices)if(dist(device,p)<140)useDevice(game,device,dt);
+  for(const device of b.devices)if(dist(device,p)<140)useDevice(game,device,dt,target?.kind==='biomeDevice'&&target.item===device);
   b.passage=null;
   for(const [k,route] of b.passages.entries()){
     if(!b.stored.opened[k])continue;
-    const entry=[route.from,route.to].find(q=>dist(q,p)<145);if(!entry)continue;
+    const entry=[route.from,route.to].find(q=>dist(q,p)<145&&(!target||target.kind!=='passage'||target.item===q));if(!entry)continue;
     b.passage=entry;
     if(interact&&t>=b.nextUse){
       game.place(entry===route.from?route.to:route.from);b.nextUse=t+1;
