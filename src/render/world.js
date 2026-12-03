@@ -5,6 +5,35 @@ import { foodAvailable, frenzyActive, frenzyFood } from '../sim/systems/frenzy.j
 import { sceneryItem } from './sea-facilities.js';
 const TAU=Math.PI*2;
 const WATER_FLOW=new Set(['current','reverseCurrent','upcurrent','downcurrent','weightCurrent','thermalVent','steam']);
+function drawLightGrate(c,h,left,top,time){
+ if(!h.active&&h.tellT<=0)return;
+ const bottom=top+h.h;
+ let beam='#ffd88c72';
+ if(h.active){
+  const field=c.createLinearGradient(0,top,0,bottom);
+  field.addColorStop(0,'#ffcf7d55');
+  field.addColorStop(.45,'#ff9e6126');
+  field.addColorStop(1,'#ffb46a0b');
+  c.fillStyle=field;c.beginPath();c.roundRect(left,top,h.w,h.h,8);c.fill();
+  beam=c.createLinearGradient(0,top,0,bottom);
+  beam.addColorStop(0,'#fff3c2');
+  beam.addColorStop(.75,'#ffc381be');
+  beam.addColorStop(1,'#ffc38136');
+ }else c.setLineDash([5,9]);
+ c.lineCap='round';
+ for(let i=0;i<5;i++){
+  const x=left+h.w*i/4;
+  if(h.active){
+   c.strokeStyle='#ffc57443';c.lineWidth=14;
+   c.beginPath();c.moveTo(x,top);c.lineTo(x,bottom);c.stroke();
+  }
+  c.strokeStyle=beam;c.lineWidth=h.active?3.5:1.6;
+  c.beginPath();c.moveTo(x,top+3);c.lineTo(x,bottom);c.stroke();
+  c.globalAlpha=h.active?1:.6+.35*Math.sin(time*7+i*.5);
+  c.fillStyle='#fff0bb';c.beginPath();c.arc(x,top,h.active?5:3.5,0,TAU);c.fill();
+  c.globalAlpha=1;
+ }
+}
 export function hazards(c,g,cam){
  const pal=g.level.palette;
  for(const h of g.entities.hazards){
@@ -35,8 +64,7 @@ export function hazards(c,g,cam){
   }else if(h.kind==='ricochetShards'){
    for(const s of h.shards||[])poly(c,[[s.x-s.r,s.y+s.r],[s.x,s.y-s.r],[s.x+s.r,s.y]],pal.hi);
   }else if(h.kind==='lightGrate'){
-   poly(c,[[left,top-12],[left+h.w,top-12],[left+h.w,top+12],[left,top+12]],pal.mid);
-   if(h.active||h.tellT>0){c.strokeStyle=color;c.lineWidth=h.active?5:2;c.setLineDash(h.active?[]:[10,7]);for(let i=0;i<4;i++){c.beginPath();c.moveTo(left+h.w*i/3,top);c.lineTo(left+h.w*i/3,top+h.h);c.stroke();}}
+   drawLightGrate(c,h,left,top,g.time);
   }else if(h.kind==='echoRing'){
    c.strokeStyle=color;c.lineWidth=3;c.beginPath();c.arc(h.x,h.y,Math.max(1,h.ringRadius||15),0,TAU);c.stroke();
   }else if(h.kind==='lava'){
