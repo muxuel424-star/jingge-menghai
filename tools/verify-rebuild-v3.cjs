@@ -89,7 +89,16 @@ async function run(browser,profile){
       sendTouch=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});
       const field=await page.locator('#game').boundingBox();
       const x=Math.round(field.x+field.width*.2),y=Math.round(field.y+field.height*.65);
-      await sendTouch('touchStart',[{x,y}]);await sendTouch('touchMove',[{x:x+38,y}]);
+      await sendTouch('touchStart',[{x,y}]);
+      await sendTouch('touchMove',[{x:x+38,y}]);
+      await page.waitForFunction(()=>window.__jg2d.game.input.x>.9);
+      await sendTouch('touchMove',[{x:x-38,y}]);
+      await page.waitForFunction(()=>window.__jg2d.game.input.x<-.9);
+      await sendTouch('touchMove',[{x,y:y+38}]);
+      await page.waitForFunction(()=>window.__jg2d.game.input.y>.9);
+      await sendTouch('touchMove',[{x,y}]);
+      await page.waitForFunction(()=>window.__jg2d.game.input.x===0&&window.__jg2d.game.input.y===0);
+      await sendTouch('touchMove',[{x:x+38,y}]);
       if(!await page.locator('#stick').evaluate(s=>s.classList.contains('active')))throw Error('浮动摇杆没有激活');
     }else await page.keyboard.down('d');
     await page.waitForTimeout(300);

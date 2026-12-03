@@ -34,6 +34,7 @@ const touch=bindExpeditionTouch({
   active:()=>phone.matches&&mode==='PLAY'&&!game.transit&&!game.deathScene,
   tap:name=>controls[name].taps.add('touch'),
   onTapTarget(x,y){
+    if(toggleTaskHUD(x,y))return true;
     const target=renderer.touchTarget(game,x,y);
     if(target)interactTarget=target;
     return Boolean(target);
@@ -178,11 +179,15 @@ bus.on('run.finish',({outcome})=>{
 bus.on('expedition.region',()=>{renderer.camera.ready=false;renderer.terrain.clear();game.hudExpanded=false;game.missionPopup=null;game.hudTaskHotspot=null;});
 bus.on('expedition.portal',()=>{touch.clear();interactTarget=null;});
 bus.on('mission.complete',({title})=>{game.missionPopup={title,until:game.time+2};});
+function toggleTaskHUD(clientX,clientY){
+  if(mode!=='PLAY'||game.boss||!game.hudTaskHotspot)return false;
+  const t=game.hudTaskHotspot,{x,y}=renderer.canvasPoint(clientX,clientY);
+  if(x<t.x-2||x>t.x+t.w+2||y<t.y-5||y>t.y+t.h+5)return false;
+  game.hudExpanded=!game.hudExpanded;return true;
+}
 frame.addEventListener('pointerdown',event=>{
-  if(mode!=='PLAY'||game.boss||!game.hudTaskHotspot||event.target.closest('button'))return;
-  const t=game.hudTaskHotspot,{x,y}=renderer.canvasPoint(event.clientX,event.clientY);
-  if(x<t.x-2||x>t.x+t.w+2||y<t.y-5||y>t.y+t.h+5)return;
-  game.hudExpanded=!game.hudExpanded;event.preventDefault();event.stopPropagation();
+  if(event.pointerType==='touch'||event.target.closest('button')||!toggleTaskHUD(event.clientX,event.clientY))return;
+  event.preventDefault();event.stopPropagation();
 },true);
 root.addEventListener('click',e=>{
   const button=e.target.closest('button[data-action]');
@@ -226,12 +231,24 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
   });
 }
 skillButton.addEventListener('pointerdown',e=>{
-  if(mode!=='PLAY')return;
+  if(mode!=='PLAY'||e.pointerType==='touch')return;
   e.preventDefault();skillButton.setPointerCapture(e.pointerId);pressPointer('skill',e.pointerId);
   unlockAudio();
 });
 for(const event of ['pointerup','pointercancel','lostpointercapture'])
   skillButton.addEventListener(event,e=>releasePointer('skill',e.pointerId,event!=='pointerup'));
+skillButton.addEventListener('touchstart',e=>{
+  if(mode!=='PLAY'||skillButton.disabled)return;
+  e.preventDefault();
+  for(const contact of Array.from(e.changedTouches))pressPointer('skill','touch-'+contact.identifier);
+  unlockAudio();
+},{passive:false});
+for(const type of ['touchend','touchcancel']){
+  skillButton.addEventListener(type,e=>{
+    if(e.cancelable)e.preventDefault();
+    for(const contact of Array.from(e.changedTouches))releasePointer('skill','touch-'+contact.identifier,type==='touchcancel');
+  },{passive:false});
+}
 skillButton.addEventListener('click',e=>{
   if(e.detail===0&&mode==='PLAY')controls.skill.taps.add('keyboard');
 });
