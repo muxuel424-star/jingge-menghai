@@ -38,15 +38,11 @@ export function bindExpeditionTouch({ canvas, stick, canvasPoint, active, tap, o
     }, doubleTapDelay) };
   }
 
-  canvas.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch' || !active()) return;
-    const { x, y, width, height } = canvasPoint(event.clientX, event.clientY);
-    const id = event.pointerId, right = x >= width / 2;
+  function start(contact) {
+    const { x, y, width, height } = canvasPoint(contact.clientX, contact.clientY);
+    const id = contact.identifier, right = x >= width / 2;
     const pointer = { x, y, right, moved: false, dashing: false, began: performance.now() };
     pointers.set(id, pointer);
-    canvas.setPointerCapture(id);
-    event.preventDefault();
-    unlockAudio();
     if (right) {
       pointer.timer = setTimeout(() => {
         pointer.dashing = true;
@@ -55,41 +51,61 @@ export function bindExpeditionTouch({ canvas, stick, canvasPoint, active, tap, o
     } else if (joystick === null) {
       const radius = stick.offsetWidth / 2;
       joystick = id;
+      pointer.travel = radius * .76;
       stick.style.left = clamp(x - radius, 0, width / 2 - 2 * radius) + 'px';
       stick.style.top = clamp(y - radius, 0, height - 2 * radius) + 'px';
       stick.classList.add('active');
     }
-  });
+  }
 
-  canvas.addEventListener('pointermove', event => {
-    const pointer = pointers.get(event.pointerId);
+  function move(contact) {
+    const pointer = pointers.get(contact.identifier);
     if (!pointer) return;
-    const { x, y } = canvasPoint(event.clientX, event.clientY);
+    const { x, y } = canvasPoint(contact.clientX, contact.clientY);
     const dx = x - pointer.x, dy = y - pointer.y;
     const distance = Math.hypot(dx, dy);
     if (distance > tapSlop) pointer.moved = true;
-    if (event.pointerId !== joystick || (!pointer.moved && distance < 5)) return;
-    const radius = Math.max(stick.offsetWidth * .38, distance);
-    input.x = dx / radius;
-    input.y = dy / radius;
+    if (contact.identifier !== joystick) return;
+    const radius = Math.max(pointer.travel, distance, 1);
+    const scale = distance < 5 ? 0 : 1 / radius;
+    input.x = dx * scale;
+    input.y = dy * scale;
     knob.style.transform = `translate(${input.x * 25}px,${input.y * 25}px)`;
-  });
+  }
 
-  function release(event) {
-    const id = event.pointerId, pointer = pointers.get(id);
+  function release(contact, cancelled) {
+    const id = contact.identifier, pointer = pointers.get(id);
     if (!pointer) return;
     pointers.delete(id);
     clearTimeout(pointer.timer);
     if (id === joystick) stopStick();
     if (pointer.dashing) input.dash = [...pointers.values()].some(other => other.dashing);
-    if (event.type !== 'pointerup' || pointer.moved || performance.now() - pointer.began >= holdDelay) return;
-    const { x, y } = canvasPoint(event.clientX, event.clientY);
+    if (cancelled || pointer.moved || performance.now() - pointer.began >= holdDelay) return;
+    const { x, y } = canvasPoint(contact.clientX, contact.clientY);
     if (Math.hypot(x - pointer.x, y - pointer.y) > tapSlop) return;
-    if (onTapTarget(event.clientX, event.clientY)) clearTap();
+    if (onTapTarget(contact.clientX, contact.clientY)) clearTap();
     else openWaterTap(pointer);
   }
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    canvas.addEventListener(event, release);
+  // Keep following each finger on its original target, including drags across
+  // the center of the canvas and browsers that cancel touch pointer events.
+  const touchOptions = { passive: false };
+  canvas.addEventListener('touchstart', event => {
+    if (!active()) return;
+    event.preventDefault();
+    for (const contact of Array.from(event.changedTouches)) start(contact);
+    unlockAudio();
+  }, touchOptions);
+  canvas.addEventListener('touchmove', event => {
+    if (!pointers.size) return;
+    if (event.cancelable) event.preventDefault();
+    for (const contact of Array.from(event.changedTouches)) move(contact);
+  }, touchOptions);
+  for (const type of ['touchend', 'touchcancel']) {
+    canvas.addEventListener(type, event => {
+      if (!pointers.size) return;
+      if (event.cancelable) event.preventDefault();
+      for (const contact of Array.from(event.changedTouches)) release(contact, type === 'touchcancel');
+    }, touchOptions);
   }
 
   return {
